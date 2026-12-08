@@ -1,0 +1,352 @@
+[
+  {
+    "id": "es_human_01",
+    "label": 0,
+    "lang": "es",
+    "category": "ensayo_academico",
+    "text": "Cuando empezamos el proyecto de redes en el semestre pasado nadie tenía claro si el servidor viejo del laboratorio aguantaría las pruebas de carga. El primer martes se cayó tres veces seguidas y perdimos casi dos horas revisando logs que no decían gran cosa. Al final descubrimos que el cuello de botella ni siquiera era el CPU sino un límite de descriptores de archivo que alguien dejó mal puesto desde 2022. Cambiamos eso, repetimos el benchmark con cien usuarios simulados y ahí sí aguantó sin despeinarse."
+  },
+  {
+    "id": "es_human_02",
+    "label": 0,
+    "lang": "es",
+    "category": "reporte_laboratorio",
+    "text": "En la práctica 4 medimos la caída de voltaje en un circuito RC usando el osciloscopio de la mesa 3. Ojo: la punta tenía algo de falso contacto al principio y nos daba picos rarísimos cada que movíamos el cable. Después de cambiarla por otra, la curva de carga salió mucho más limpia. Calculamos una constante de tiempo de 4.7 ms, aunque el valor teórico era 4.4 ms; esa diferencia de casi 7% probablemente viene de la tolerancia de la resistencia y del capacitor que ya estaban medio gastados."
+  },
+  {
+    "id": "es_human_03",
+    "label": 0,
+    "lang": "es",
+    "category": "opinion",
+    "text": "Sinceramente creo que prohibir el teléfono en clase no arregla el problema de fondo. Si la exposición es aburrida o el profe solo lee diapositivas llenas de texto, uno se distrae igual mirando por la ventana o dibujando en el cuaderno. Lo que sí me ha funcionado en materias pesadas es cuando nos ponen problemas reales en equipo y tenemos que defender nuestra solución al frente; ahí ni te acuerdas del celular porque si no participas quedas mal con tus compañeros."
+  },
+  {
+    "id": "es_human_04",
+    "label": 0,
+    "lang": "es",
+    "category": "resumen_lectura",
+    "text": "El capítulo de García Márquez que leímos me dejó pensando sobre cómo la memoria en Macondo se va pudriendo despacio. No es que todos olviden de golpe, sino que primero se les borran los nombres de las cosas cotidianas y luego ya ni recuerdan para qué servía la vaca. José Arcadio Buendía se obsesiona con pegar letreros por toda la casa, lo cual da risa al principio pero después resulta tristísimo porque hasta las letras pierden sentido."
+  },
+  {
+    "id": "es_human_05",
+    "label": 0,
+    "lang": "es",
+    "category": "informe_trabajo",
+    "text": "Ayer revisé las facturas de marzo con Sofía y encontramos dos cobros duplicados del proveedor de empaques. Le marqué a Juan Carlos para que frenara el pago programado del viernes, pero me dijo que la transferencia ya estaba en cola en el banco. Quedamos en mandar correo hoy antes de las once con las capturas y pedir nota de crédito para el siguiente pedido. Si no responden para el lunes, habrá que escalarlo con compras."
+  },
+  {
+    "id": "es_human_06",
+    "label": 0,
+    "lang": "es",
+    "category": "ensayo_historia",
+    "text": "¿De verdad la imprenta cambió todo de la noche a la mañana? Bueno, depende a quién le preguntes. En los pueblos rurales de Europa casi nadie sabía leer en el siglo XVI, así que los panfletos impresos llegaban filtrados por el cura o por alguien que los leía en voz alta en la plaza. Aun así, el hecho de que un texto ya no dependiera de un copista encerrado en un monasterio hizo imposible censurar las ideas con la misma facilidad de antes."
+  },
+  {
+    "id": "es_human_07",
+    "label": 0,
+    "lang": "es",
+    "category": "nota_tecnica",
+    "text": "Probé migrar la base de datos a PostgreSQL 16 durante el fin de semana y casi todo jaló bien, salvo una consulta vieja que usaba un índice mal diseñado y pasó de 80 ms a casi dos segundos. Revisé el EXPLAIN ANALYZE y vi que el planificador prefirió un sequential scan porque las estadísticas estaban desactualizadas. Corrí VACUUM ANALYZE, ajusté un índice compuesto en (cliente_id, fecha) y bajó a 14 ms. Queda pendiente probar respaldo incremental."
+  },
+  {
+    "id": "es_human_08",
+    "label": 0,
+    "lang": "es",
+    "category": "reflexion",
+    "text": "Estudiar medicina veterinaria suena muy romántico cuando ves fotos de cachorros, pero la realidad en clínica de campo te pega rápido. Madrugar con frío para revisar ganado bajo la lluvia, lidiar con dueños que llegan tarde cuando el animal ya está deshidratado y aceptar que a veces haces todo bien y aun así no se salva... eso te curte. Igual no cambiaría la carrera, porque cuando logras sacar adelante un caso perdido se siente increíble."
+  },
+  {
+    "id": "es_human_09",
+    "label": 0,
+    "lang": "es",
+    "category": "biologia",
+    "text": "En la observación al microscopio de células de cebolla se distinguieron bastante bien las paredes celulares teñidas con azul de metileno, aunque varias muestras quedaron con burbujas de aire por bajar demasiado rápido el cubreobjetos. Al pasar al objetivo de 40x vimos los núcleos redondos cerca del borde. Nos faltó tiempo para fotografiar todas las laminillas porque el microscopio 2 tenía la lámpara fundida y tuvimos que turnarnos con el otro equipo."
+  },
+  {
+    "id": "es_human_10",
+    "label": 0,
+    "lang": "es",
+    "category": "economia",
+    "text": "Subir el salario mínimo siempre desata la misma pelea en redes: unos dicen que quebrarán todas las tienditas y otros que se acabará la pobreza. Cuando miras los datos de los últimos cinco años en la región, ni pasó el apocalipsis ni todo es color de rosa. Los comercios formales chicos absorbieron parte del alza recortando horas extra y ajustando precios en productos puntuales, mientras la informalidad siguió prácticamente igual de alta."
+  },
+  {
+    "id": "es_human_11",
+    "label": 0,
+    "lang": "es",
+    "category": "derecho",
+    "text": "En el caso analizado en clase el contrato de arrendamiento tenía una cláusula penal desproporcionada que obligaba al inquilino a pagar seis meses completos aunque avisara con anticipación por causa de fuerza mayor. El juez redujo el monto basándose en el principio de equidad contractual. Me llamó la atención que el abogado demandante ni siquiera impugnó la notificación inicial, lo que terminó hundiendo su propia estrategia en la apelación."
+  },
+  {
+    "id": "es_human_12",
+    "label": 0,
+    "lang": "es",
+    "category": "psicologia",
+    "text": "Dormir mal una semana entera te descompone el humor mucho más de lo que admitimos. Yo antes presumía que podía rendir con cinco horas de sueño a punta de café, pero en exámenes finales me di cuenta de que leía el mismo párrafo cuatro veces sin retener nada. No hace falta leer diez papers para notar que el cansancio acumulado te vuelve irritable y te hace tomar decisiones impulsivas hasta para cosas mínimas."
+  },
+  {
+    "id": "es_human_13",
+    "label": 0,
+    "lang": "es",
+    "category": "quimica",
+    "text": "Durante la titulación ácido-base nos pasamos del punto de equivalencia en el primer intento porque abrimos demasiado la llave de la bureta y el matraz se puso fucsia intenso en un segundo. En la segunda y tercera repetición agregamos el NaOH gota a gota y logramos ese rosa pálido que dura unos treinta segundos. Gastamos 18.4 mL y 18.6 mL respectivamente, resultados bastante consistentes para el cálculo de molaridad."
+  },
+  {
+    "id": "es_human_14",
+    "label": 0,
+    "lang": "es",
+    "category": "arquitectura",
+    "text": "Visitamos la biblioteca municipal para el levantamiento fotográfico y lo primero que salta a la vista es el mal manejo del asoleamiento en la fachada poniente. A las cuatro de la tarde el calor adentro es insoportable y el personal acabó tapando los ventanales con cartulinas y persianas rotas. Es una lástima porque el espacio central tiene buena altura y ventilación cruzada si tan solo le pusieran celosías decentes."
+  },
+  {
+    "id": "es_human_15",
+    "label": 0,
+    "lang": "es",
+    "category": "informe_trabajo",
+    "text": "Actualización rápida del sprint: ya quedó el módulo de exportación CSV y corregí el bug donde los acentos salían rotos en Excel de Windows (faltaba el BOM UTF-8). Todavía me falta revisar por qué falla el filtro por rango de fechas cuando el usuario deja vacío el campo final. Mañana temprano subo el PR para que lo revisen antes de la demo con cliente."
+  },
+  {
+    "id": "es_ai_01",
+    "label": 1,
+    "lang": "es",
+    "category": "ensayo_academico",
+    "text": "En la actualidad, la inteligencia artificial se ha consolidado como una fuerza transformadora que redefine múltiples sectores de la sociedad contemporánea. Cabe destacar que su implementación en el ámbito educativo ofrece oportunidades sin precedentes para personalizar el aprendizaje y optimizar la gestión institucional. Sin embargo, es importante señalar que este avance tecnológico también plantea desafíos éticos significativos relacionados con la privacidad de los datos y la equidad en el acceso. En conclusión, adoptar un enfoque integral y responsable resulta fundamental para maximizar sus beneficios mientras se mitigan sus riesgos potenciales."
+  },
+  {
+    "id": "es_ai_02",
+    "label": 1,
+    "lang": "es",
+    "category": "reporte_laboratorio",
+    "text": "El presente informe tiene como objetivo analizar el comportamiento dinámico de un circuito RC sometido a diversas señales de entrada. A lo largo del experimento, se midió cuidadosamente la respuesta transitoria con el fin de contrastar los resultados empíricos con los modelos teóricos establecidos. Asimismo, es fundamental destacar que las pequeñas discrepancias observadas pueden atribuirse a factores instrumentales y a la tolerancia nominal de los componentes electrónicos empleados. En resumen, la práctica permitió corroborar satisfactoriamente las leyes fundamentales que rigen estos sistemas."
+  },
+  {
+    "id": "es_ai_03",
+    "label": 1,
+    "lang": "es",
+    "category": "opinion",
+    "text": "El uso de dispositivos móviles dentro del aula constituye un debate complejo que involucra tanto ventajas pedagógicas como distracciones considerables. Por un lado, estas herramientas facilitan el acceso inmediato a recursos digitales interactivos y fomentan la alfabetización tecnológica de los estudiantes. Por otro lado, su empleo inadecuado puede fragmentar la atención sostenida y disminuir el rendimiento académico general. Por consiguiente, establecer políticas equilibradas y claras juega un papel crucial para integrar la tecnología de manera constructiva en el proceso formativo."
+  },
+  {
+    "id": "es_ai_04",
+    "label": 1,
+    "lang": "es",
+    "category": "resumen_lectura",
+    "text": "La obra cumbre de Gabriel García Márquez representa un pilar fundamental de la literatura latinoamericana mediante el magistral empleo del realismo mágico. A través de la saga familiar de los Buendía en el pueblo ficticio de Macondo, el autor explora temas universales como la soledad, el paso cíclico del tiempo y la fragilidad de la memoria colectiva. De este modo, el episodio de la peste del insomnio simboliza de manera elocuente la pérdida gradual de la identidad histórica. Sin lugar a dudas, esta novela continúa cautivando a lectores de diversas generaciones por su riqueza simbólica."
+  },
+  {
+    "id": "es_ai_05",
+    "label": 1,
+    "lang": "es",
+    "category": "informe_trabajo",
+    "text": "Con el propósito de optimizar la eficiencia operativa y garantizar la transparencia financiera, se llevó a cabo una auditoría exhaustiva de la facturación correspondiente al primer trimestre. Es pertinente subrayar que la detección oportuna de duplicidades administrativas permite salvaguardar los recursos organizacionales y fortalecer los controles internos. Adicionalmente, se recomienda implementar flujos automatizados de validación contable para prevenir incidencias similares en el futuro. En definitiva, estas medidas contribuirán significativamente a consolidar una gestión empresarial más robusta y confiable."
+  },
+  {
+    "id": "es_ai_06",
+    "label": 1,
+    "lang": "es",
+    "category": "ensayo_historia",
+    "text": "A lo largo de la historia, la invención de la imprenta de tipos móviles marcó un punto de inflexión decisivo en la difusión del conocimiento humano. Gracias a la reproducción masiva de textos, las ideas científicas, filosóficas y políticas lograron trascender las fronteras geográficas con una velocidad nunca antes vista. Además, este avance técnico impulsó progresivamente el aumento de la alfabetización y sentó las bases para transformaciones culturales profundas como el Renacimiento y la Reforma. En consecuencia, su legado perdura como uno de los catalizadores más influyentes de la modernidad."
+  },
+  {
+    "id": "es_ai_07",
+    "label": 1,
+    "lang": "es",
+    "category": "nota_tecnica",
+    "text": "La migración hacia versiones modernas de sistemas gestores de bases de datos relacionales ofrece mejoras sustanciales en rendimiento, seguridad y escalabilidad. No obstante, es imprescindible realizar pruebas exhaustivas de regresión y analizar cuidadosamente los planes de ejecución para identificar posibles cuellos de botella en consultas críticas. Mediante la actualización periódica de estadísticas y la creación de índices compuestos estratégicos, las organizaciones pueden optimizar los tiempos de respuesta de forma significativa. Por último, implementar estrategias sólidas de respaldo asegura la continuidad operativa del sistema."
+  },
+  {
+    "id": "es_ai_08",
+    "label": 1,
+    "lang": "es",
+    "category": "reflexion",
+    "text": "La medicina veterinaria desempeña un papel indispensable en la sociedad contemporánea, no solo en el cuidado del bienestar animal, sino también en la preservación de la salud pública global. Esta disciplina exige una combinación equilibrada de rigor científico, empatía profunda y resiliencia emocional frente a situaciones clínicas complejas. Asimismo, los profesionales del sector enfrentan constantemente el reto de actualizar sus conocimientos para responder a enfermedades emergentes. En conclusión, ejercer esta vocación implica un compromiso ético inquebrantable con la vida y el entorno."
+  },
+  {
+    "id": "es_ai_09",
+    "label": 1,
+    "lang": "es",
+    "category": "biologia",
+    "text": "La microscopía óptica constituye una técnica esencial en la biología celular moderna, permitiendo visualizar estructuras fundamentales que resultan imperceptibles a simple vista. Durante la observación de tejidos vegetales, la correcta aplicación de colorantes específicos facilita la identificación precisa de la pared celular y del núcleo. Cabe mencionar que la preparación cuidadosa de las muestras es determinante para minimizar artefactos ópticos y obtener imágenes de alta calidad. De esta manera, el laboratorio fomenta la comprensión práctica de los principios teóricos estudiados."
+  },
+  {
+    "id": "es_ai_10",
+    "label": 1,
+    "lang": "es",
+    "category": "economia",
+    "text": "El ajuste del salario mínimo representa una herramienta de política pública de gran relevancia para promover el bienestar socioeconómico y reducir la desigualdad de ingresos. Sin embargo, los economistas coinciden en que su impacto depende estrechamente de la estructura productiva, el nivel de informalidad laboral y la productividad de las pequeñas empresas. Por esta razón, resulta esencial diseñar estrategias complementarias que equilibren la protección del poder adquisitivo con la sostenibilidad empresarial. En última instancia, un diálogo social constructivo favorece resultados equitativos y duraderos."
+  },
+  {
+    "id": "es_ai_11",
+    "label": 1,
+    "lang": "es",
+    "category": "derecho",
+    "text": "En el ámbito del derecho civil, el principio de autonomía de la voluntad permite a las partes establecer libremente las condiciones que regirán sus acuerdos contractuales. No obstante, dicha libertad encuentra límites claros en el orden público, la buena fe y la equidad, evitando cláusulas abusivas o desproporcionadas. En este sentido, la intervención judicial cumple una función equilibradora indispensable para salvaguardar los derechos fundamentales de los contratantes. Así, el marco jurídico busca armonizar la seguridad jurídica con la justicia material en cada caso concreto."
+  },
+  {
+    "id": "es_ai_12",
+    "label": 1,
+    "lang": "es",
+    "category": "psicologia",
+    "text": "El descanso adecuado desempeña un rol fundamental en la consolidación de la memoria, la regulación emocional y el óptimo desempeño cognitivo. Diversas investigaciones científicas demuestran que la privación crónica de sueño deteriora significativamente la capacidad de concentración y aumenta la vulnerabilidad al estrés académico. En consecuencia, fomentar hábitos saludables de higiene del sueño constituye una estrategia preventiva clave para mejorar la calidad de vida estudiantil. En resumen, priorizar el descanso no es un lujo, sino una necesidad biológica esencial."
+  },
+  {
+    "id": "es_ai_13",
+    "label": 1,
+    "lang": "es",
+    "category": "quimica",
+    "text": "La titulación ácido-base es un método analítico cuantitativo ampliamente utilizado en química para determinar con precisión la concentración desconocida de una disolución. Mediante la adición controlada de un agente titulante y el empleo de indicadores visuales apropiados, es posible identificar el punto de equivalencia de la reacción de neutralización. Es crucial ejecutar múltiples repeticiones rigurosas con el objetivo de garantizar la reproducibilidad y minimizar el error experimental. En definitiva, esta técnica ejemplifica la importancia de la exactitud en el análisis volumétrico."
+  },
+  {
+    "id": "es_ai_14",
+    "label": 1,
+    "lang": "es",
+    "category": "arquitectura",
+    "text": "El diseño arquitectónico bioclimático busca integrar armónicamente las edificaciones con las condiciones climáticas locales para maximizar el confort térmico y la eficiencia energética. Aspectos clave como la orientación solar, la ventilación cruzada natural y el uso de elementos de protección solar resultan determinantes para reducir la dependencia de sistemas mecánicos de climatización. Asimismo, la evaluación post-ocupacional permite detectar oportunidades de mejora en infraestructuras públicas existentes. De este modo, la arquitectura sostenible contribuye decisivamente al bienestar comunitario y a la mitigación ambiental."
+  },
+  {
+    "id": "es_ai_15",
+    "label": 1,
+    "lang": "es",
+    "category": "informe_trabajo",
+    "text": "Durante el presente ciclo de desarrollo se alcanzaron avances significativos en la implementación del módulo de exportación de datos y en la resolución de incidencias relacionadas con la codificación de caracteres. Cabe destacar que la estandarización de formatos garantiza una interoperabilidad óptima entre distintas plataformas corporativas y mejora sustancialmente la experiencia del usuario final. Asimismo, el equipo continúa trabajando diligentemente en la optimización de los filtros temporales para asegurar la estabilidad integral del aplicativo previo a su despliegue en producción."
+  },
+  {
+    "id": "en_human_01",
+    "label": 0,
+    "lang": "en",
+    "category": "essay",
+    "text": "We spent almost four hours debugging the Arduino weather station yesterday because the humidity sensor kept spitting out negative numbers whenever the room warmed up. Turns out I had wired the pull-up resistor to the wrong rail on the breadboard—classic rookie mistake. Once we fixed that and recalibrated against the lab hygrometer, the readings finally lined up within two percent. Still need to waterproof the enclosure before mounting it on the roof."
+  },
+  {
+    "id": "en_human_02",
+    "label": 0,
+    "lang": "en",
+    "category": "opinion",
+    "text": "Honestly, remote work sounded like a dream back in 2021, but after three years of staring at the same corner of my apartment I kinda miss bumping into coworkers by the coffee machine. Sure, skipping a 45-minute commute saves my sanity on rainy Mondays. Yet brainstorming on a muted video call just feels stiff compared to scribbling messy boxes on a real whiteboard together."
+  },
+  {
+    "id": "en_human_03",
+    "label": 0,
+    "lang": "en",
+    "category": "literature",
+    "text": "What bothered me most about Gatsby wasn't even his obsession with wealth, it was how stubbornly he refused to see Daisy as an actual flawed person instead of a trophy. Fitzgerald drops little hints throughout the parties—the uncut books in the library, the awkward silence when they finally meet—that the whole fantasy is paper thin. By the pool scene you almost feel sorry for him, even though he walked straight into it."
+  },
+  {
+    "id": "en_human_04",
+    "label": 0,
+    "lang": "en",
+    "category": "work_memo",
+    "text": "Quick heads up before Thursday's release: QA caught a weird edge case where uploading a PDF with spaces in the filename throws a 500 error on Safari only. Mike patched the header encoding about ten minutes ago and pushed it to staging. Can someone with a Mac verify the fix before noon? If it looks clean we are still good to ship at three."
+  },
+  {
+    "id": "en_human_05",
+    "label": 0,
+    "lang": "en",
+    "category": "science",
+    "text": "Our yeast fermentation flasks behaved totally differently depending on which sugar we fed them. Glucose took off like a rocket—bubbles everywhere within twenty minutes—while lactose barely moved the balloon at all even after an hour. We forgot to stir flask B halfway through so its final CO2 volume might be slightly underreported, which I noted in the raw data table."
+  },
+  {
+    "id": "en_human_06",
+    "label": 0,
+    "lang": "en",
+    "category": "history",
+    "text": "People love reducing the fall of Rome to one dramatic villain or bad emperor, as if an empire stretching from Scotland to Syria collapses overnight for a single reason. Read the tax records from the fourth century and you see a slower, messier grind: currency debasement, local landlords dodging levies, and frontier troops waiting months for back pay. Big systems rarely snap cleanly; they fray."
+  },
+  {
+    "id": "en_human_07",
+    "label": 0,
+    "lang": "en",
+    "category": "tech",
+    "text": "Switched our build pipeline from Webpack to esbuild last week and cold builds dropped from 38 seconds down to barely 400 milliseconds. Not everything was painless though—two legacy CSS plugins broke immediately and I had to rewrite a tiny custom loader to handle SVG sprites. Worth the hassle? Definitely, CI bills alone will drop by a third."
+  },
+  {
+    "id": "en_human_08",
+    "label": 0,
+    "lang": "en",
+    "category": "reflection",
+    "text": "Learning Rust after five years of Python felt like hitting a brick wall for the first two weeks. The borrow checker yelled at me over stuff I never had to think about before, like returning a reference to a local string inside a helper function. Somewhere around week three it clicked, though, and now writing concurrent code without worrying about race conditions feels oddly calming."
+  },
+  {
+    "id": "en_human_09",
+    "label": 0,
+    "lang": "en",
+    "category": "economics",
+    "text": "Everyone talks about inflation using neat national averages, yet anyone buying groceries every Sunday knows certain staples jumped way faster than the headline CPI number. Eggs and olive oil basically doubled in our neighborhood market while electronics got cheaper. Averages hide that pain, which is why consumer sentiment surveys stay gloomy even when macro charts look decent."
+  },
+  {
+    "id": "en_human_10",
+    "label": 0,
+    "lang": "en",
+    "category": "lab_report",
+    "text": "During the pendulum lab we timed ten oscillations per trial instead of one to cut down reaction-time jitter on the stopwatch. Even so, the 20 cm string was tough to track accurately because it swung too fast and bumped the clamp twice. Plotting T squared against length gave a straight line whose slope put local gravity at 9.68 m/s², slightly low but reasonable given air drag."
+  },
+  {
+    "id": "en_ai_01",
+    "label": 1,
+    "lang": "en",
+    "category": "essay",
+    "text": "In today's rapidly evolving technological landscape, embedded sensor networks play a pivotal role in environmental monitoring and precision agriculture. It is worth noting that meticulous hardware calibration and robust circuit design are essential to ensure accurate data acquisition under varying atmospheric conditions. Furthermore, implementing resilient waterproofing mechanisms significantly extends the operational lifespan of outdoor instrumentation. In conclusion, systematic troubleshooting and validation serve as cornerstones of reliable engineering practice."
+  },
+  {
+    "id": "en_ai_02",
+    "label": 1,
+    "lang": "en",
+    "category": "opinion",
+    "text": "The widespread adoption of remote work has fundamentally reshaped organizational culture and employee expectations across diverse industries. On one hand, flexible working arrangements enhance work-life balance, reduce daily commuting stress, and broaden geographic talent pools. On the other hand, prolonged physical separation can hinder spontaneous collaboration and diminish informal team cohesion. Therefore, embracing a thoughtful hybrid strategy represents a balanced approach to fostering both productivity and workplace engagement."
+  },
+  {
+    "id": "en_ai_03",
+    "label": 1,
+    "lang": "en",
+    "category": "literature",
+    "text": "F. Scott Fitzgerald's iconic novel serves as a compelling critique of the American Dream during the opulent Jazz Age. Through the tragic trajectory of Jay Gatsby, the narrative delves into the intricate tapestry of ambition, illusion, and social stratification. Moreover, recurring motifs such as the green light symbolize the elusive nature of idealized aspirations in a materialistic society. Ultimately, this timeless masterpiece remains a powerful testament to the perils of unchecked romanticism."
+  },
+  {
+    "id": "en_ai_04",
+    "label": 1,
+    "lang": "en",
+    "category": "work_memo",
+    "text": "Ahead of the upcoming production deployment, the quality assurance team successfully identified and mitigated a cross-browser compatibility issue affecting document uploads. It is important to emphasize that proactive verification across multiple operating environments safeguards end-user satisfaction and minimizes post-release disruptions. Additionally, the engineering team has promptly deployed the corresponding patch to the staging environment for final validation. Overall, these collaborative efforts ensure a seamless and dependable software release."
+  },
+  {
+    "id": "en_ai_05",
+    "label": 1,
+    "lang": "en",
+    "category": "science",
+    "text": "Cellular respiration and anaerobic fermentation represent vital metabolic pathways through which microorganisms convert organic substrates into usable energy. In this investigation, yeast cultures exhibited markedly distinct fermentation rates depending on the molecular complexity of the carbohydrate source provided. Specifically, monosaccharides such as glucose facilitated rapid carbon dioxide generation, whereas disaccharides yielded substantially slower enzymatic conversion. In summary, these experimental observations effectively corroborate established biochemical principles."
+  },
+  {
+    "id": "en_ai_06",
+    "label": 1,
+    "lang": "en",
+    "category": "history",
+    "text": "The decline of the Western Roman Empire constitutes one of the most extensively studied phenomena in world history, driven by an interplay of multifaceted political, economic, and military factors. Throughout the late imperial period, fiscal instability, administrative fragmentation, and sustained external pressures gradually eroded institutional resilience. Furthermore, overreliance on decentralized governance structures compounded existing systemic vulnerabilities. Consequently, historians emphasize that this transformation unfolded as a protracted evolution rather than a singular catastrophic event."
+  },
+  {
+    "id": "en_ai_07",
+    "label": 1,
+    "lang": "en",
+    "category": "tech",
+    "text": "Modernizing frontend build architectures yields substantial improvements in developer velocity, compilation latency, and continuous integration efficiency. By transitioning from legacy JavaScript bundlers to high-performance compiled tooling, engineering teams can streamline iterative workflows considerably. Nevertheless, careful migration planning is indispensable to address plugin compatibility and preserve asset optimization pipelines. In conclusion, strategic tooling upgrades deliver measurable long-term operational value."
+  },
+  {
+    "id": "en_ai_08",
+    "label": 1,
+    "lang": "en",
+    "category": "reflection",
+    "text": "Adopting systems programming languages with strict memory safety guarantees presents an initial learning curve yet offers enduring architectural advantages. Through compile-time ownership verification, developers are empowered to eliminate entire categories of concurrency defects and memory corruption vulnerabilities prior to deployment. Furthermore, mastering these paradigms cultivates deeper discipline in resource management and software design. Ultimately, the investment in learning such ecosystems pays substantial dividends in application reliability."
+  },
+  {
+    "id": "en_ai_09",
+    "label": 1,
+    "lang": "en",
+    "category": "economics",
+    "text": "Macroeconomic inflation indices provide policymakers with an indispensable framework for assessing aggregate price stability and calibrating monetary interventions. However, aggregate metrics frequently obscure pronounced price volatility within essential household categories such as food and energy. As a result, a perceptible divergence often emerges between statistical indicators and everyday consumer sentiment. Addressing these nuances requires transparent economic communication alongside targeted structural measures."
+  },
+  {
+    "id": "en_ai_10",
+    "label": 1,
+    "lang": "en",
+    "category": "lab_report",
+    "text": "The simple pendulum experiment provides an accessible yet rigorous methodology for empirically determining gravitational acceleration. By measuring multiple consecutive oscillations across varied string lengths, random timing uncertainties can be systematically attenuated. Furthermore, linear regression analysis of squared period versus pendulum length demonstrates strong concordance with classical Newtonian mechanics. Thus, the laboratory exercise underscores the value of precision measurement and error propagation analysis."
+  }
+]

@@ -1,0 +1,10 @@
+[package]
+name = "stylometry-core"
+version = "1.0.0"
+edition = "2021"
+description = "Motor forense, estilométrico y de teoría de la información en Rust para LabIA"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

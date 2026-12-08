@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Rust build artifacts
+**/target/
+
+# Node / Frontend
+node_modules/
+**/frontend/dist/*.map
+
+# Private runtime user data (NEVER upload personal PDFs or local history!)
+**/backend/data/lab_history.db
+**/backend/data/uploaded_pdfs/
+**/backend/data/custom_samples.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.direnv/
+result

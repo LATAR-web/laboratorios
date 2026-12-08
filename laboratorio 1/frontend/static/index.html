@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabIA · Laboratorio 1 (iNiR Material)</title>
+  <link rel="stylesheet" href="/static/inir-material.css?v=__CACHE_BUST__" />
+</head>
+<body>
+  <div class="ii-shell" id="ii-shell">
+    <!-- iNiR Shell Material (ii) Main Floating Window Frame -->
+    <div class="ii-window">
+      <!-- LEFT MATERIAL NAVIGATION RAIL / SIDEBAR -->
+      <aside class="ii-sidebar" aria-label="Navegación principal">
+        <div class="ii-brand">
+          <div class="ii-brand-icon">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M19.8 18.4 14 10.67V6.5l1.35-1.69c.26-.33.03-.81-.39-.81H9.04c-.42 0-.65.48-.39.81L10 6.5v4.17L4.2 18.4c-.49.66-.02 1.6.8 1.6h14c.82 0 1.29-.94.8-1.6z"/></svg>
+          </div>
+          <div class="ii-brand-text">
+            <div class="ii-brand-name">LabIA</div>
+            <div class="ii-brand-sub"><span class="ii-dot"></span>Laboratorio 1</div>
+          </div>
+        </div>
+
+        <nav class="ii-nav" role="tablist">
+          <button type="button" class="ii-nav-item active" data-tab="analyzer" data-title="Analizador de IA" data-sub="Pega texto o sube un PDF/DOCX para detectar IA y rayar el documento" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <span class="ii-nav-label">Analizar</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="compare" data-title="Comparar estilo" data-sub="Contrasta una muestra verificada frente a una entrega" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M10 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h5v2h2V1h-2v2zm0 15H5l5-6v6zm9-15h-5v2h5v13l-5-6v9h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+            <span class="ii-nav-label">Comparar</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="batch" data-title="Revisión por lotes" data-sub="Analiza hasta 30 archivos y descarga sus PDFs rayados" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+            <span class="ii-nav-label">Lotes</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="ml" data-title="Laboratorio ML" data-sub="Métricas de validación cruzada y calibración del modelo" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+            <span class="ii-nav-label">Lab ML</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="history" data-title="Historial" data-sub="Evaluaciones y PDFs guardados localmente en SQLite" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+            <span class="ii-nav-label">Historial</span>
+            <span class="ii-nav-badge" id="nav-hist-count">0</span>
+          </button>
+        </nav>
+
+        <div class="ii-sidebar-footer">
+          <button type="button" id="btn-open-theme" class="ii-btn tonal full-width">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+            <span id="theme-source-tag">Tema iNiR activo</span>
+          </button>
+
+          <!-- iNiR Material 3 Theme Popover -->
+          <div id="theme-popup" class="ii-popup" role="dialog" aria-label="Paleta Material de iNiR">
+            <div class="popup-row">
+              <div class="micro-label">SINCRONIZACIÓN</div>
+              <button type="button" id="btn-sync-inir" class="ii-btn tonal full-width sm active">
+                Usar colores de mi iNiR Shell
+              </button>
+            </div>
+
+            <div class="popup-row">
+              <div class="micro-label">APARIENCIA</div>
+              <div class="ii-seg">
+                <button type="button" id="seg-light" class="ii-seg-btn active">Claro</button>
+                <button type="button" id="seg-dark" class="ii-seg-btn">Oscuro</button>
+              </div>
+            </div>
+
+            <div class="popup-row">
+              <div class="micro-label">PALETAS MATERIAL</div>
+              <div id="theme-swatches" class="ii-swatches"></div>
+            </div>
+
+            <label class="custom-seed-row">
+              <input type="color" id="custom-color-seed" value="#d36322" />
+              <span>Color libre</span>
+              <code id="custom-hex-label">#D36322</code>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT STAGE -->
+      <main class="ii-main">
+        <header class="ii-header">
+          <div>
+            <h1 id="stage-title">Analizador de IA</h1>
+            <p id="stage-sub" class="ii-header-sub">Pega texto o sube un PDF/DOCX para detectar IA y rayar el documento</p>
+          </div>
+          <div class="ii-header-actions">
+            <button type="button" id="btn-toggle-mode" class="ii-icon-btn" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro">
+              <svg viewBox="0 0 24 24" class="ii-icon icon-sun"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2a1 1 0 1 0 0-2H2a1 1 0 1 0 0 2zm18 0h2a1 1 0 1 0 0-2h-2a1 1 0 1 0 0 2zM11 2v2a1 1 0 1 0 2 0V2a1 1 0 1 0-2 0zm0 18v2a1 1 0 1 0 2 0v-2a1 1 0 1 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06z"/></svg>
+              <svg viewBox="0 0 24 24" class="ii-icon icon-moon"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            </button>
+            <button type="button" id="btn-clear-input" class="ii-icon-btn" title="Limpiar" aria-label="Limpiar">
+              <svg viewBox="0 0 24 24" class="ii-icon"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- TAB 1: ANALYZER -->
+        <section id="tab-analyzer" class="tab-panel active">
+          <div class="ii-disclaimer" role="note">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            <div>
+              <strong>Aviso importante:</strong> este laboratorio <strong>no es seguro ni definitivo</strong>; genera <strong>falsos positivos</strong> (puede marcar texto 100% humano como IA) y <strong>ningún detector de IA funciona al 100%</strong>. Úsalo solo como referencia orientativa.
+            </div>
+          </div>
+
+          <div class="ii-card composer-card" id="dropzone-card">
+            <div class="card-head">
+              <div class="doc-pill">
+                <svg viewBox="0 0 24 24" class="ii-icon"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>
+                <span id="active-doc-title">Entrada directa</span>
+              </div>
+              <span class="ii-status-chip" id="word-counter">0 palabras</span>
+            </div>
+
+            <textarea id="input-text" class="ii-textarea" rows="8" placeholder="Pega aquí el texto o código del trabajo... o arrastra un PDF / DOCX encima de esta tarjeta."></textarea>
+
+            <input type="hidden" id="input-filename" value="Entrada directa" />
+            <input type="hidden" id="input-mode" value="auto" />
+
+            <div class="composer-footer">
+              <div class="footer-left">
+                <label class="ii-btn tonal" for="input-file">
+                  <svg viewBox="0 0 24 24" class="ii-icon"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg>
+                  <span>Subir PDF / Archivo</span>
+                  <input type="file" id="input-file" accept=".txt,.md,.pdf,.docx,.py,.js,.ts,.rs,.java,.c,.cpp,.go,.html,.css,.sql" hidden />
+                </label>
+
+                <div class="ii-seg inline-seg" id="mode-segmented" role="group" aria-label="Modo">
+                  <button type="button" class="ii-seg-btn active" data-mode-val="auto">Auto</button>
+                  <button type="button" class="ii-seg-btn" data-mode-val="prose">Prosa</button>
+                  <button type="button" class="ii-seg-btn" data-mode-val="code">Código</button>
+                </div>
+              </div>
+
+              <button type="button" id="btn-analyze" class="ii-btn filled">
+                <span>Analizar</span>
+                <svg viewBox="0 0 24 24" class="ii-icon"><path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ii-card samples-card">
+            <div class="micro-label">PRUEBAS RÁPIDAS</div>
+            <div id="sample-buttons" class="chips-row"></div>
+          </div>
+
+          <div id="results-panel" class="results-stack hidden"></div>
+        </section>
+
+        <!-- TAB 2: COMPARE -->
+        <section id="tab-compare" class="tab-panel">
+          <div class="ii-card">
+            <div class="two-col">
+              <div class="field-col">
+                <div class="micro-label">MUESTRA VERIFICADA (BASE)</div>
+                <textarea id="compare-baseline" class="ii-textarea" rows="7" placeholder="Texto previo redactado por la misma persona..."></textarea>
+              </div>
+              <div class="field-col">
+                <div class="micro-label">TRABAJO ENTREGADO</div>
+                <textarea id="compare-submission" class="ii-textarea" rows="7" placeholder="Trabajo o entrega a contrastar..."></textarea>
+              </div>
+            </div>
+            <div class="composer-footer">
+              <button type="button" id="btn-compare-sample" class="ii-btn tonal">Cargar ejemplo</button>
+              <button type="button" id="btn-compare" class="ii-btn filled">Comparar estilo</button>
+            </div>
+          </div>
+          <div id="compare-result" class="hidden"></div>
+        </section>
+
+        <!-- TAB 3: BATCH -->
+        <section id="tab-batch" class="tab-panel">
+          <div class="ii-card">
+            <div class="micro-label">SELECCIÓN MÚLTIPLE (HASTA 30 ARCHIVOS)</div>
+            <div class="composer-footer">
+              <input type="file" id="batch-files" multiple accept=".txt,.md,.pdf,.docx,.py,.js,.ts,.rs,.java,.c,.cpp" class="ii-input" />
+              <button type="button" id="btn-batch-run" class="ii-btn filled">Analizar lote</button>
+            </div>
+          </div>
+          <div id="batch-results" class="hidden"></div>
+        </section>
+
+        <!-- TAB 4: ML LAB -->
+        <section id="tab-ml" class="tab-panel">
+          <div id="ml-metrics-box" class="results-stack"></div>
+          <div class="ii-card">
+            <div class="micro-label">CALIBRACIÓN · AÑADIR MUESTRA ETIQUETADA</div>
+            <textarea id="ml-sample-text" class="ii-textarea" rows="4" placeholder="Pega un texto verificado (mínimo 30 caracteres)..."></textarea>
+            <div class="composer-footer">
+              <div class="footer-left">
+                <select id="ml-sample-label" class="ii-input">
+                  <option value="0">Humano (0)</option>
+                  <option value="1">Generado por IA (1)</option>
+                </select>
+                <select id="ml-sample-lang" class="ii-input">
+                  <option value="es">Español</option>
+                  <option value="en">Inglés</option>
+                </select>
+              </div>
+              <button type="button" id="btn-add-sample" class="ii-btn filled">Guardar y re-entrenar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: HISTORY -->
+        <section id="tab-history" class="tab-panel">
+          <div class="ii-card">
+            <div class="card-head">
+              <div class="micro-label" style="margin:0">EVALUACIONES GUARDADAS</div>
+              <button type="button" id="btn-clear-history" class="ii-btn danger-soft sm">Limpiar historial</button>
+            </div>
+            <div id="history-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="ii-snackbar" role="status" aria-live="polite"></div>
+  <script type="module" src="/dist/app.js?v=__CACHE_BUST__"></script>
+</body>
+</html>
