@@ -63,8 +63,9 @@ def _extract_pdf(content: bytes) -> tuple[str, Dict[str, Any], List[Dict[str, An
     from pdfminer.layout import LTTextContainer, LTTextLine
     from pypdf import PdfReader
 
-    # 1) Extract text cleanly with pdfminer.six (preserves word spaces on Word/LibreOffice/Docs PDFs
-    #    where pypdf often concatenates words without spaces)
+    # 1) Extract text cleanly with pdfminer.six and reconstruct TRUE paragraphs
+    #    using vertical line spacing (fixes PDFs like Word/Google Docs exports where
+    #    each visual line is wrapped in its own LTTextContainer).
     pages_text: List[str] = []
     page_spans: List[Dict[str, int]] = []
     cursor = 0
@@ -72,33 +73,78 @@ def _extract_pdf(content: bytes) -> tuple[str, Dict[str, Any], List[Dict[str, An
 
     for page_num, page_layout in enumerate(extract_pages(io.BytesIO(content)), start=1):
         page_count = page_num
-        blocks: List[str] = []
+        raw_lines: List[tuple[float, float, float, str]] = []
         for elem in page_layout:
             if not isinstance(elem, LTTextContainer):
                 continue
-            line_parts: List[str] = []
             for line in elem:
                 if not isinstance(line, LTTextLine):
                     continue
-                lt = line.get_text().strip()
+                lt = re.sub(r"[ \t]{2,}", " ", line.get_text()).strip()
                 if not lt:
                     continue
-                line_parts.append(lt)
-            if not line_parts:
-                continue
-            # Join wrapped lines inside the same text box cleanly (de-hyphenate soft line breaks)
-            joined = line_parts[0]
-            for nxt in line_parts[1:]:
-                if joined.endswith("-") and len(joined) > 2 and joined[-2].isalpha() and nxt[0].islower():
-                    joined = joined[:-1] + nxt
-                else:
-                    joined = f"{joined} {nxt}"
-            # Collapse repeated internal spaces while keeping readable text
-            joined = re.sub(r"[ \t]{2,}", " ", joined).strip()
-            if joined:
-                blocks.append(joined)
+                # (y_top_desc, x0, height, text)
+                y0, y1 = float(line.bbox[1]), float(line.bbox[3])
+                raw_lines.append((y1, float(line.bbox[0]), max(8.0, y1 - y0), lt))
 
-        extracted = "\n\n".join(blocks).strip()
+        # Sort top-to-bottom (descending y), then left-to-right
+        raw_lines.sort(key=lambda item: (-round(item[0], 1), item[1]))
+
+        # Group lines into real paragraphs based on vertical gap & line-ending cues
+        paragraphs: List[str] = []
+        cur_para = ""
+        prev_y: float | None = None
+        prev_h: float = 12.0
+
+        for y_top, _x0, h, lt in raw_lines:
+            # Skip standalone page numbers at top/bottom margins
+            if re.fullmatch(r"\d{1,3}", lt):
+                continue
+
+            if not cur_para:
+                cur_para = lt
+                prev_y = y_top
+                prev_h = h
+                continue
+
+            v_gap = abs((prev_y or y_top) - y_top)
+            line_pitch = max(prev_h, h, 10.0)
+            is_toc_or_list = bool(
+                re.search(r"[\.…]{4,}\s*\d*\s*$", lt)
+                or re.match(r"^(?:[-•*]|\d+[\.\)])\s+", lt)
+                or re.match(r"^\d+\.\d+\s+", lt)
+            )
+            prev_looks_heading = (
+                len(cur_para.split()) <= 10
+                and not cur_para.endswith((".", ",", ";", ":"))
+            )
+            starts_new_para = (
+                v_gap > line_pitch * 1.85
+                or is_toc_or_list
+                or prev_looks_heading
+            )
+
+            if starts_new_para:
+                paragraphs.append(cur_para.strip())
+                cur_para = lt
+            else:
+                if (
+                    cur_para.endswith("-")
+                    and len(cur_para) > 2
+                    and cur_para[-2].isalpha()
+                    and lt[0].islower()
+                ):
+                    cur_para = cur_para[:-1] + lt
+                else:
+                    cur_para = f"{cur_para} {lt}"
+
+            prev_y = y_top
+            prev_h = h
+
+        if cur_para.strip():
+            paragraphs.append(cur_para.strip())
+
+        extracted = "\n\n".join(paragraphs).strip()
         if pages_text:
             cursor += 2  # "\n\n" page separator
         start = cursor

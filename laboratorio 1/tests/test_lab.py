@@ -254,3 +254,77 @@ def test_pdf_markup_and_generated_pdf_reports():
         r_post_pdf = client.post("/api/report/pdf", json=rep)
         assert r_post_pdf.status_code == 200
         assert r_post_pdf.content.startswith(b"%PDF-")
+
+
+def test_turnitin_sliding_window_calibration_and_boilerplate_filter():
+    """Verifies full dynamic calibration (no ~45% clustering), boilerplate filtering, and mixed separation."""
+    long_human_es = "\n\n".join([
+        "En el semestre pasado estuvimos revisando varios articulos sobre la inflacion y los monopolios en Mexico y honestamente al principio no entendia por que el precio del limon subia tanto aunque el dolar estuviera estable. Cuando le pregunte al profe de economia me dijo que bajara los datos del INEGI de los ultimos tres años y ahi vi que el transporte y las sequias pegan mas duro.",
+        "Para este trabajo me sente el domingo en la biblioteca de la escuela con tablas del Banco de Mexico y compare el INPC subyacente contra el no subyacente. Me costo bastante trabajo limpiar el Excel porque venian varias columnas combinadas y fechas raras, pero al final pude sacar las graficas mensuales desde 2021 hasta 2024.",
+        "Lo que mas me llamo la atencion es que cuando sube la gasolina en zonas rurales, los intermediarios suben el flete casi de inmediato y eso afecta directo a mercados como la Central de Abasto. Un señor cerca de mi casa me conto que pierde cajas enteras cuando hay bloqueos en la autopista Mexico-Puebla y ajusta precios esa misma semana.",
+        "En mi equipo discutimos bastante sobre si usar inteligencia artificial local en empresas medianas ahorra dinero frente a servidores en la nube. Mi compañera Sofia decia que las licencias salen carisimas, mientras yo pensaba que primero deben ordenar sus hojas de calculo dispersas antes de comprar sistemas nuevos.",
+    ] * 2)
+
+    long_ai_with_cover = """INSTITUTO POLITÉCNICO NACIONAL
+ESCUELA SUPERIOR DE CÓMPUTO
+
+IMPACTO DE LA INTELIGENCIA ARTIFICIAL EN LA EDUCACIÓN SUPERIOR
+Alumno: Juan Pérez López
+Boleta: 2023630123
+Grupo: 4CM2
+
+ÍNDICE
+1. Introducción ........................................ 1
+2. Transformación pedagógica ........................... 2
+3. Conclusiones ........................................ 4
+4. Referencias ......................................... 5
+
+1. Introducción
+
+En la actualidad, la inteligencia artificial se ha consolidado como una herramienta fundamental que transforma de manera profunda y multifacética el panorama de la educación superior contemporánea. En este sentido, la integración de algoritmos avanzados de aprendizaje automático permite optimizar los procesos de enseñanza y aprendizaje, ofreciendo experiencias personalizadas que se adaptan a las necesidades individuales de cada estudiante. Además, es importante destacar que esta revolución tecnológica no solo redefine el rol tradicional del docente, sino que también impulsa la innovación institucional a escala global.
+
+Asimismo, la automatización de tareas administrativas y evaluativas representa una ventaja significativa para las universidades modernas. Por consiguiente, los profesores pueden dedicar mayor tiempo al acompañamiento pedagógico, al fomento del pensamiento crítico y a la investigación académica de alto impacto. De esta manera, los sistemas tutores inteligentes facilitan la identificación temprana de brechas de conocimiento, promoviendo una intervención oportuna que mejora sustancialmente las tasas de retención estudiantil.
+
+2. Transformación pedagógica
+
+Por otro lado, desde el punto de vista de la gestión del conocimiento, las plataformas impulsadas por modelos generativos ofrecen un acceso sin precedentes a recursos educativos interactivos y retroalimentación inmediata. En consecuencia, los estudiantes desarrollan competencias digitales esenciales que resultan indispensables en un mercado laboral cada vez más competitivo y dinámico. Cabe señalar que la adopción estratégica de estas tecnologías fomenta entornos colaborativos donde la creatividad y la resolución de problemas complejos ocupan un lugar central.
+
+3. Conclusiones
+
+En conclusión, la inteligencia artificial ofrece oportunidades extraordinarias para modernizar la educación superior, potenciar el aprendizaje personalizado y fortalecer la calidad académica en el siglo XXI. No obstante, su aprovechamiento responsable exige un equilibrio cuidadoso entre la innovación tecnológica, la ética institucional y el compromiso social. De este modo, las universidades podrán consolidarse como espacios de excelencia preparados para afrontar los retos del futuro con eficacia y sostenibilidad.
+
+4. Referencias
+
+García, M., & López, R. (2023). Inteligencia artificial en el aula universitaria. Editorial Académica. https://doi.org/10.1000/xyz123
+UNESCO. (2024). Guía para el uso de la IA generativa en educación e investigación. París: UNESCO.
+"""
+
+    mixed_es = (
+        long_human_es.split("\n\n")[0]
+        + "\n\n"
+        + long_human_es.split("\n\n")[1]
+        + "\n\n"
+        + "En la actualidad, la política monetaria se ha consolidado como un pilar fundamental para garantizar la estabilidad macroeconómica en entornos globales caracterizados por una elevada incertidumbre. En este sentido, los bancos centrales implementan estrategias rigurosas de control inflacionario que permiten optimizar la asignación de recursos y fortalecer la confianza de los inversionistas. Además, resulta crucial señalar que la coordinación entre las autoridades fiscales y monetarias promueve un crecimiento sostenible y equilibrado a largo plazo.\n\n"
+        + "En conclusión, enfrentar las presiones inflacionarias contemporáneas requiere un enfoque multidisciplinario que combine rigor técnico, transparencia institucional y compromiso social. Por ello, es indispensable mantener marcos regulatorios sólidos que protejan el poder adquisitivo de las familias y fomenten el desarrollo económico equitativo. En última instancia, la estabilidad de precios constituye una condición esencial para construir sociedades más prósperas y competitivas."
+    )
+
+    rep_human = analyze_submission(long_human_es, mode="prose")
+    rep_ai = analyze_submission(long_ai_with_cover, mode="prose")
+    rep_mixed = analyze_submission(mixed_es, mode="prose")
+
+    # 1) Long human prose stays low (no false-positive drift toward 45%)
+    assert rep_human["overall_ai_percent"] <= 25.0
+    assert rep_human["verdict"]["level"] == "low"
+
+    # 2) Long AI prose with cover + TOC + references scores high AND excludes boilerplate
+    assert rep_ai["overall_ai_percent"] >= 75.0
+    assert rep_ai["verdict"]["level"] == "high"
+    assert rep_ai["analysis_stats"]["boilerplate_sentences_skipped"] >= 10
+    assert rep_ai["analysis_stats"]["windows_evaluated"] >= 3
+
+    # 3) Mixed 50/50 document lands in medium range and clearly separates human vs AI sentences
+    assert 30.0 <= rep_mixed["overall_ai_percent"] <= 72.0
+    high_sents = [s for s in rep_mixed["sentences"] if s["band"] == "high" and not s.get("boilerplate")]
+    low_sents = [s for s in rep_mixed["sentences"] if s["band"] == "low" and not s.get("boilerplate")]
+    assert len(high_sents) >= 3
+    assert len(low_sents) >= 3

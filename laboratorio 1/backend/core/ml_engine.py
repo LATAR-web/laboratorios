@@ -1,13 +1,14 @@
-"""Supervised scikit-learn ML Ensemble combining TF-IDF n-grams + Rust stylometric features."""
+"""Calibrated Length-Invariant ML Ensemble (Word/Char TF-IDF + GBDT + ExtraTrees + Bigram LM)."""
 
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import numpy as np
-from sklearn.ensemble import ExtraTreesClassifier
+from sklearn.ensemble import ExtraTreesClassifier, GradientBoostingClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -18,7 +19,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 from .discourse_analyzer import NgramPerplexityModel, analyze_discourse
@@ -28,82 +29,85 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 CORPUS_PATH = DATA_DIR / "corpus.json"
 CUSTOM_CORPUS_PATH = DATA_DIR / "custom_samples.json"
 
+# Strictly length-invariant & zero-leakage features (no in-sample lm_delta!)
 NUMERIC_FEATURE_NAMES = [
     "avg_word_length",
     "avg_sentence_length",
     "burstiness",
-    "paragraph_length_cv",
-    "ttr",
     "mattr",
-    "hapax_ratio",
-    "yules_k",
-    "char_entropy",
-    "word_entropy",
-    "bigram_conditional_entropy",
     "sliding_entropy_std",
-    "lzw_compression_ratio",
     "repeated_trigram_ratio",
     "punctuation_ratio",
     "comma_per_sentence",
     "question_exclamation_ratio",
     "stylometry_ai_score",
     "discourse_marker_score",
-    "discourse_marker_count",
-    "human_cue_count",
+    "ai_marker_density",
+    "human_cue_density",
+    "ortho_quirk_density",
 ]
 
 
 def extract_numeric_vector(rust_report: Dict[str, Any], discourse_report: Dict[str, Any]) -> np.ndarray:
     s = rust_report["stylometry"]
+    wc = max(float(s["word_count"]), 40.0)
+    ortho_density = float(discourse_report.get("orthographic_quirks", 0)) * (100.0 / wc)
     return np.array(
         [
             float(s["avg_word_length"]),
             float(s["avg_sentence_length"]),
             float(s["burstiness"]),
-            float(s["paragraph_length_cv"]),
-            float(s["ttr"]),
             float(s["mattr"]),
-            float(s["hapax_ratio"]),
-            float(s["yules_k"]),
-            float(s["char_entropy"]),
-            float(s["word_entropy"]),
-            float(s["bigram_conditional_entropy"]),
             float(s["sliding_entropy_std"]),
-            float(s["lzw_compression_ratio"]),
             float(s["repeated_trigram_ratio"]),
             float(s["punctuation_ratio"]),
             float(s["comma_per_sentence"]),
             float(s["question_exclamation_ratio"]),
             float(s["stylometry_ai_score"]),
             float(discourse_report["marker_score"]),
-            float(discourse_report["marker_count"]),
-            float(discourse_report["human_cue_count"]),
+            float(discourse_report.get("ai_density", 0.0)),
+            float(discourse_report.get("human_density", 0.0)),
+            ortho_density,
         ],
         dtype=np.float64,
     )
 
 
+def _sharpen_prob(p: float, temperature: float = 0.68) -> float:
+    """Applies temperature scaling in log-odds space so ensemble probabilities aren't compressed near 0.50."""
+    p_c = max(1e-4, min(1.0 - 1e-4, p))
+    logit = math.log(p_c / (1.0 - p_c))
+    scaled = logit / temperature
+    return 1.0 / (1.0 + math.exp(-max(-12.0, min(12.0, scaled))))
+
+
 class LabMLEngine:
-    """Trainable & inspectable hybrid ensemble (TF-IDF LogisticRegression + Rust-Feature ExtraTrees)."""
+    """Calibrated hybrid ensemble (Word/Char TF-IDF LogReg + GBDT + ExtraTrees + Bigram LM)."""
 
     def __init__(self) -> None:
         self.word_vec = TfidfVectorizer(
-            ngram_range=(1, 2),
-            min_df=1,
-            max_features=2500,
+            ngram_range=(1, 3),
+            min_df=2,
+            max_features=3500,
             sublinear_tf=True,
         )
         self.char_vec = TfidfVectorizer(
             analyzer="char_wb",
             ngram_range=(3, 5),
             min_df=2,
-            max_features=3500,
+            max_features=5000,
             sublinear_tf=True,
         )
-        self.text_clf = LogisticRegression(C=2.2, max_iter=1000, random_state=42)
+        self.text_clf = LogisticRegression(C=2.2, max_iter=1200, random_state=42)
         self.scaler = StandardScaler()
-        self.num_clf = ExtraTreesClassifier(
-            n_estimators=160,
+        self.gb_clf = GradientBoostingClassifier(
+            n_estimators=100,
+            learning_rate=0.07,
+            max_depth=3,
+            random_state=42,
+        )
+        self.et_clf = ExtraTreesClassifier(
+            n_estimators=180,
             max_depth=8,
             random_state=42,
         )
@@ -137,7 +141,7 @@ class LabMLEngine:
         CUSTOM_CORPUS_PATH.write_text(json.dumps(custom, ensure_ascii=False, indent=2), encoding="utf-8")
         return sample
 
-    def _build_text_matrix(self, texts: List[str], fit: bool = False) -> np.ndarray:
+    def _build_text_matrix(self, texts: List[str], fit: bool = False) -> Any:
         if fit:
             xw = self.word_vec.fit_transform(texts)
             xc = self.char_vec.fit_transform(texts)
@@ -155,7 +159,7 @@ class LabMLEngine:
         # 1) Fit bigram perplexity LM
         self.lm_model.fit(self.samples)
 
-        # 2) Extract Rust + Discourse numeric feature matrix for every training sample
+        # 2) Extract strictly length-invariant & zero-leakage Rust + Discourse numeric feature matrix
         num_rows: List[np.ndarray] = []
         for txt in texts:
             rust_rep = run_rust_core(txt)
@@ -163,29 +167,37 @@ class LabMLEngine:
             num_rows.append(extract_numeric_vector(rust_rep, disc_rep))
         X_num = np.vstack(num_rows)
 
-        # 3) Fit scalers & models
-        X_text = self._build_text_matrix(texts, fit=True)
-        X_num_scaled = self.scaler.fit_transform(X_num)
-
-        # Cross-validated evaluation (5-fold stratified)
+        # 3) Strictly leak-free Stratified K-Fold CV (fits TF-IDF & StandardScaler inside each fold)
         n_splits = min(5, int(np.min(np.bincount(y))))
         skf = StratifiedKFold(n_splits=max(2, n_splits), shuffle=True, random_state=42)
 
-        cv_text_probs = cross_val_predict(
-            LogisticRegression(C=2.2, max_iter=1000, random_state=42),
-            X_text,
-            y,
-            cv=skf,
-            method="predict_proba",
-        )[:, 1]
-        cv_num_probs = cross_val_predict(
-            ExtraTreesClassifier(n_estimators=160, max_depth=8, random_state=42),
-            X_num_scaled,
-            y,
-            cv=skf,
-            method="predict_proba",
-        )[:, 1]
-        cv_ensemble_probs = 0.50 * cv_text_probs + 0.50 * cv_num_probs
+        cv_ensemble_probs = np.zeros(len(y), dtype=np.float64)
+        from scipy.sparse import hstack
+
+        for train_idx, val_idx in skf.split(X_num, y):
+            tr_texts = [texts[i] for i in train_idx]
+            va_texts = [texts[i] for i in val_idx]
+            y_tr = y[train_idx]
+
+            wv = TfidfVectorizer(ngram_range=(1, 3), min_df=2, max_features=3500, sublinear_tf=True)
+            cv_vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, max_features=5000, sublinear_tf=True)
+            X_tr_txt = hstack([wv.fit_transform(tr_texts), cv_vec.fit_transform(tr_texts)])
+            X_va_txt = hstack([wv.transform(va_texts), cv_vec.transform(va_texts)])
+
+            sc = StandardScaler()
+            X_tr_num = sc.fit_transform(X_num[train_idx])
+            X_va_num = sc.transform(X_num[val_idx])
+
+            t_clf = LogisticRegression(C=2.2, max_iter=1200, random_state=42).fit(X_tr_txt, y_tr)
+            g_clf = GradientBoostingClassifier(n_estimators=100, learning_rate=0.07, max_depth=3, random_state=42).fit(X_tr_num, y_tr)
+            e_clf = ExtraTreesClassifier(n_estimators=180, max_depth=8, random_state=42).fit(X_tr_num, y_tr)
+
+            p_txt = t_clf.predict_proba(X_va_txt)[:, 1]
+            p_gb = g_clf.predict_proba(X_va_num)[:, 1]
+            p_et = e_clf.predict_proba(X_va_num)[:, 1]
+            p_raw = 0.42 * p_txt + 0.32 * p_gb + 0.26 * p_et
+            cv_ensemble_probs[val_idx] = np.array([_sharpen_prob(float(p)) for p in p_raw])
+
         cv_preds = (cv_ensemble_probs >= 0.5).astype(np.int32)
 
         cm = confusion_matrix(y, cv_preds, labels=[0, 1])
@@ -207,11 +219,14 @@ class LabMLEngine:
             },
         }
 
-        # Fit final production models on full corpus
+        # 4) Fit final production models on full corpus
+        X_text = self._build_text_matrix(texts, fit=True)
+        X_num_scaled = self.scaler.fit_transform(X_num)
         self.text_clf.fit(X_text, y)
-        self.num_clf.fit(X_num_scaled, y)
+        self.gb_clf.fit(X_num_scaled, y)
+        self.et_clf.fit(X_num_scaled, y)
 
-        importances = self.num_clf.feature_importances_
+        importances = 0.5 * self.et_clf.feature_importances_ + 0.5 * self.gb_clf.feature_importances_
         pairs = sorted(
             zip(NUMERIC_FEATURE_NAMES, importances),
             key=lambda kv: kv[1],
@@ -232,13 +247,16 @@ class LabMLEngine:
         X_num_scaled = self.scaler.transform(X_num)
 
         p_text = float(self.text_clf.predict_proba(X_text)[0, 1])
-        p_num = float(self.num_clf.predict_proba(X_num_scaled)[0, 1])
-        p_ensemble = 0.48 * p_text + 0.52 * p_num
+        p_gb = float(self.gb_clf.predict_proba(X_num_scaled)[0, 1])
+        p_et = float(self.et_clf.predict_proba(X_num_scaled)[0, 1])
+        p_trees = 0.55 * p_gb + 0.45 * p_et
+        p_raw = 0.42 * p_text + 0.58 * p_trees
+        p_calibrated = _sharpen_prob(p_raw, temperature=0.68)
 
         return {
             "tfidf_model_prob": round(p_text, 4),
-            "stylometry_tree_prob": round(p_num, 4),
-            "ml_ensemble_prob": round(p_ensemble, 4),
+            "stylometry_tree_prob": round(p_trees, 4),
+            "ml_ensemble_prob": round(p_calibrated, 4),
         }
 
     def get_model_info(self) -> Dict[str, Any]:
@@ -246,11 +264,10 @@ class LabMLEngine:
             self.train()
         return {
             "status": "ready",
-            "architecture": "Hybrid Soft-Voting Ensemble (TF-IDF Word/Char LogReg + Rust Stylometry ExtraTrees + Bigram LM)",
+            "architecture": "Turnitin-Style Sliding-Window Calibrated Ensemble (TF-IDF Word/Char LogReg + GBDT + ExtraTrees + Bigram LM)",
             "metrics": self.metrics,
             "feature_importances": self.feature_importances,
         }
 
 
-# Singleton engine instance shared across FastAPI workers
 ml_engine = LabMLEngine()

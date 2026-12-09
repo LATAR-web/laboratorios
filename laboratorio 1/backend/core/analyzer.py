@@ -1,42 +1,60 @@
-"""Master Ensemble Analyzer: fuses Rust core, Python ML, Discourse/LM, Forensics & Code engines."""
+"""Master Ensemble Analyzer (Turnitin-Style Sliding-Window Architecture).
+
+Fixes the classic 'always ~45%' dilution bug on long documents by:
+1. Filtering out non-prose academic scaffolding (cover pages, TOC, page numbers, bibliography)
+2. Segmenting clean prose into overlapping Turnitin-style windows (~110-170 words) matching
+   the exact distribution of the calibrated ML ensemble
+3. Scoring each window independently (Rust stylometry + Discourse/Orthography + Calibrated ML)
+4. Aggregating document AI % by word-weighted coverage of AI-flagged prose passages
+"""
 
 from __future__ import annotations
 
-import math
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
 import numpy as np
 
 from .code_analyzer import analyze_code, looks_like_code
-from .discourse_analyzer import analyze_discourse, score_sentence_discourse
+from .discourse_analyzer import (
+    analyze_discourse,
+    count_human_orthographic_quirks,
+    score_sentence_discourse,
+)
 from .ml_engine import extract_numeric_vector, ml_engine
+from .prose_filter import is_boilerplate_sentence, is_references_heading
 from .rust_bridge import run_rust_core
+
+CONFUSABLE_CHARS = set(
+    "\u0430\u0435\u043e\u0440\u0441\u0445\u0443\u0456\u0458\u0455"
+    "\u0410\u0412\u0415\u041a\u041c\u041d\u041e\u0420\u0421\u0422\u0425"
+    "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03bf"
+)
+ZERO_WIDTH_CHARS = {"\u200b", "\u200c", "\u200d", "\ufeff", "\u2060", "\u180e"}
 
 
 def _verdict_from_score(score: float) -> Dict[str, str]:
     pct = score * 100.0
-    if pct >= 68.0:
+    if pct >= 65.0:
         return {
             "label": "Alta Probabilidad de IA",
             "level": "high",
-            "summary": "Múltiples indicadores estadísticos, léxicos y estructurales coinciden con texto generado por modelos de lenguaje.",
+            "summary": "Una proporción elevada de los bloques analizados coincide con patrones estadísticos, léxicos y sintácticos de modelos de lenguaje.",
         }
-    if pct >= 42.0:
+    if pct >= 30.0:
         return {
             "label": "Mixto / Posible Edición con IA",
             "level": "medium",
-            "summary": "El trabajo presenta señales mixtas; podría ser redacción humana muy formal o texto asistido/editado parcialmente con IA.",
+            "summary": "El trabajo combina secciones con señales humanas y bloques con alta probabilidad de generación o edición asistida por IA.",
         }
     return {
         "label": "Probablemente Humano",
         "level": "low",
-        "summary": "La variabilidad estilística (burstiness), entropía y marcadores discursivos son consistentes con autoría humana.",
+        "summary": "La variabilidad estilística, ortografía natural y transiciones léxicas son consistentes con autoría humana.",
     }
 
 
 def _confidence_assessment(word_count: int, engine_scores: List[float]) -> Dict[str, Any]:
-    """Computes scientific confidence & warns about short texts or engine disagreement."""
     warnings: List[str] = []
     if word_count < 35:
         level = "baja"
@@ -48,7 +66,7 @@ def _confidence_assessment(word_count: int, engine_scores: List[float]) -> Dict[
         level = "media"
         conf_val = 0.65
         warnings.append(
-            f"Extensión moderada ({word_count} palabras). Para evaluaciones formales se recomienda analizar al menos 100 palabras."
+            f"Extensión moderada ({word_count} palabras). Para evaluaciones más estables se recomienda analizar al menos 100 palabras."
         )
     else:
         level = "alta"
@@ -56,11 +74,11 @@ def _confidence_assessment(word_count: int, engine_scores: List[float]) -> Dict[
 
     if len(engine_scores) >= 2:
         spread = max(engine_scores) - min(engine_scores)
-        if spread > 0.42:
-            conf_val = max(0.30, conf_val - 0.20)
+        if spread > 0.48:
+            conf_val = max(0.35, conf_val - 0.18)
             level = "media" if level == "alta" else "baja"
             warnings.append(
-                "Discrepancia notable entre motores (estilometría vs. ML/discurso): revisar manualmente el mapa de oraciones."
+                "Discrepancia entre motores (estilometría vs. ML/discurso): revisa los fragmentos subrayados manualmente."
             )
 
     warnings.append(
@@ -71,14 +89,6 @@ def _confidence_assessment(word_count: int, engine_scores: List[float]) -> Dict[
         "score": round(conf_val, 2),
         "warnings": warnings,
     }
-
-
-CONFUSABLE_CHARS = set(
-    "\u0430\u0435\u043e\u0440\u0441\u0445\u0443\u0456\u0458\u0455"
-    "\u0410\u0412\u0415\u041a\u041c\u041d\u041e\u0420\u0421\u0422\u0425"
-    "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03bf"
-)
-ZERO_WIDTH_CHARS = {"\u200b", "\u200c", "\u200d", "\ufeff", "\u2060", "\u180e"}
 
 
 def _page_for_offset(start_idx: int, page_spans: List[Dict[str, int]] | None) -> int | None:
@@ -95,16 +105,16 @@ def _sentence_forensic_signals(s_txt: str) -> tuple[float, List[str]]:
     boost = 0.0
     homos = sum(1 for c in s_txt if c in CONFUSABLE_CHARS)
     if homos > 0:
-        boost += 0.30
+        boost += 0.35
         reasons.append(
             f"Contiene {homos} caracter(es) cirílicos/griegos camuflados (homoglifos) para evadir detectores"
         )
     zw = sum(1 for c in s_txt if c in ZERO_WIDTH_CHARS)
     if zw > 0:
-        boost += 0.22
+        boost += 0.26
         reasons.append(f"Contiene {zw} caracter(es) invisibles Zero-Width (marca de agua u ofuscación)")
     if "\u202f" in s_txt:
-        boost += 0.14
+        boost += 0.15
         reasons.append("Contiene espacio estrecho sin salto (U+202F), artefacto frecuente al copiar de chats LLM")
     if "\u00ad" in s_txt:
         boost += 0.12
@@ -115,6 +125,78 @@ def _sentence_forensic_signals(s_txt: str) -> tuple[float, List[str]]:
     return boost, reasons
 
 
+def _build_prose_windows(
+    prose_indices: List[int],
+    sentences: List[Dict[str, Any]],
+    target_words: int = 125,
+    max_words: int = 185,
+) -> List[List[int]]:
+    """Builds overlapping Turnitin-style sliding windows over clean prose sentences."""
+    if not prose_indices:
+        return []
+    total_words = sum(int(sentences[i]["word_count"]) for i in prose_indices)
+    if total_words <= max_words or len(prose_indices) <= 5:
+        return [prose_indices]
+
+    windows: List[List[int]] = []
+    pos = 0
+    n = len(prose_indices)
+    while pos < n:
+        cur: List[int] = []
+        w_sum = 0
+        j = pos
+        while j < n:
+            wc = int(sentences[prose_indices[j]]["word_count"])
+            if cur and (w_sum + wc > max_words) and w_sum >= 80:
+                break
+            cur.append(prose_indices[j])
+            w_sum += wc
+            j += 1
+            if w_sum >= target_words and len(cur) >= 3:
+                break
+        if cur:
+            windows.append(cur)
+        if j >= n:
+            break
+        # Overlap by ~50% (stride at least 2 sentences)
+        step = max(2, len(cur) // 2)
+        pos += step
+    return windows
+
+
+def _score_prose_window(window_text: str) -> Dict[str, Any]:
+    """Runs Rust stylometry + Discourse/LM + Calibrated ML Ensemble on a single in-distribution window."""
+    rust_w = run_rust_core(window_text)
+    disc_w = analyze_discourse(window_text, lm_model=ml_engine.lm_model)
+    ml_w = ml_engine.predict(window_text, rust_w, disc_w)
+
+    stylo_s = float(rust_w["stylometry"]["stylometry_ai_score"])
+    ml_s = float(ml_w["ml_ensemble_prob"])
+    disc_s = float(disc_w["discourse_ai_score"])
+
+    # Calibrated fusion weighted toward the supervised ML ensemble & discourse/LM
+    blended = 0.56 * ml_s + 0.28 * disc_s + 0.16 * stylo_s
+
+    # Strong human orthographic/colloquial safeguard against false positives
+    wc = max(int(rust_w["stylometry"]["word_count"]), 1)
+    quirk_rate = float(disc_w.get("orthographic_quirks", 0)) * (100.0 / wc)
+    human_rate = float(disc_w.get("human_cue_count", 0)) * (100.0 / wc)
+    if quirk_rate >= 1.8:
+        blended -= min(0.28, 0.08 * quirk_rate)
+    if human_rate >= 2.0 and disc_w["marker_count"] == 0:
+        blended -= min(0.20, 0.05 * human_rate)
+
+    return {
+        "score": max(0.01, min(0.99, blended)),
+        "stylo_score": stylo_s,
+        "ml_score": ml_s,
+        "ml_details": ml_w,
+        "disc_score": disc_s,
+        "disc_details": disc_w,
+        "word_count": wc,
+    }
+
+
 def analyze_submission(
     text: str,
     mode: str = "auto",
@@ -123,7 +205,7 @@ def analyze_submission(
     metadata_findings: List[Dict[str, Any]] | None = None,
     page_spans: List[Dict[str, int]] | None = None,
 ) -> Dict[str, Any]:
-    """Runs the complete polyglot detection pipeline on a text or extracted document."""
+    """Runs the complete Turnitin-style sliding-window polyglot detection pipeline."""
     cleaned = text.strip()
     if not cleaned:
         raise ValueError("El texto a analizar está vacío.")
@@ -131,15 +213,15 @@ def analyze_submission(
     if not ml_engine.is_trained:
         ml_engine.train()
 
-    # Determine mode (prose vs code)
     effective_mode = mode
     if mode == "auto":
         effective_mode = "code" if looks_like_code(cleaned) else "prose"
 
-    # 1) Rust high-performance stylometry & Unicode forensics
+    # 1) Full-document Rust analysis (for sentence offsets, global counts, and Unicode forensics)
     rust_report = run_rust_core(cleaned)
     stylo = rust_report["stylometry"]
     forensics = rust_report["forensics"]
+    raw_sentences: List[Dict[str, Any]] = rust_report.get("sentences", [])
 
     # Merge document metadata findings into forensics
     all_findings = list(forensics.get("findings", []))
@@ -153,87 +235,159 @@ def analyze_submission(
                 meta_risk_boost += 0.14
             else:
                 meta_risk_boost += 0.05
-
     combined_forensic_risk = min(1.0, float(forensics["forensic_risk_score"]) + meta_risk_boost)
 
-    # 2) Bilingual discourse + N-gram LM perplexity
-    discourse_report = analyze_discourse(cleaned, lm_model=ml_engine.lm_model)
+    # 2) Separate prose sentences from academic boilerplate (cover, TOC, headings, references)
+    is_bp_flags: List[bool] = []
+    prose_indices: List[int] = []
+    in_refs = False
+    for idx, sent in enumerate(raw_sentences):
+        s_txt = sent["text"]
+        if effective_mode == "prose":
+            if is_references_heading(s_txt):
+                in_refs = True
+                is_bp_flags.append(True)
+                continue
+            bp = is_boilerplate_sentence(s_txt, in_references_section=in_refs)
+            is_bp_flags.append(bp)
+            if not bp:
+                prose_indices.append(idx)
+        else:
+            is_bp_flags.append(False)
+            prose_indices.append(idx)
 
-    # 3) Python scikit-learn ML ensemble
-    ml_scores = ml_engine.predict(cleaned, rust_report, discourse_report)
+    # Fallback if a short user input was entirely filtered as boilerplate
+    if not prose_indices and raw_sentences:
+        is_bp_flags = [False] * len(raw_sentences)
+        prose_indices = list(range(len(raw_sentences)))
 
-    # 4) Optional Source Code Analyzer
+    clean_prose_text = " ".join(raw_sentences[i]["text"] for i in prose_indices) if prose_indices else cleaned
+
+    # 3) Run global discourse on CLEAN prose (so cover/TOC/references don't pollute language & markers)
+    discourse_report = analyze_discourse(clean_prose_text, lm_model=ml_engine.lm_model)
+    lang = discourse_report["language"]
+
+    # 4) Turnitin-style Sliding-Window evaluation for prose, OR Code AST mode for source code
     code_report = analyze_code(cleaned) if effective_mode == "code" else None
-
-    # 5) Calibrated Fusion
-    stylo_score = float(stylo["stylometry_ai_score"])
-    ml_score = float(ml_scores["ml_ensemble_prob"])
-    disc_score = float(discourse_report["discourse_ai_score"])
+    window_results: List[Dict[str, Any]] = []
+    sent_window_scores: Dict[int, List[float]] = {i: [] for i in prose_indices}
 
     if effective_mode == "code" and code_report is not None:
+        ml_scores = ml_engine.predict(cleaned, rust_report, discourse_report)
+        stylo_score = float(stylo["stylometry_ai_score"])
+        ml_score = float(ml_scores["ml_ensemble_prob"])
+        disc_score = float(discourse_report["discourse_ai_score"])
         code_score = float(code_report["code_ai_score"])
-        raw_final = (
-            0.55 * code_score
-            + 0.20 * stylo_score
-            + 0.15 * ml_score
-            + 0.10 * combined_forensic_risk
+        final_score = max(
+            0.01,
+            min(
+                0.99,
+                0.58 * code_score + 0.18 * stylo_score + 0.14 * ml_score + 0.10 * combined_forensic_risk,
+            ),
         )
+        for i in prose_indices:
+            sent_window_scores[i].append(final_score)
         engine_scores = [code_score, stylo_score, ml_score]
     else:
-        raw_final = (
-            0.46 * ml_score
-            + 0.28 * disc_score
-            + 0.26 * stylo_score
-        )
-        # Forensic evasion/watermark boost (e.g. homoglyphs or zero-width obfuscation strongly raises suspicion)
-        if combined_forensic_risk >= 0.30:
-            raw_final = min(0.99, raw_final + 0.18 * combined_forensic_risk)
+        windows = _build_prose_windows(prose_indices, raw_sentences)
+        for w_indices in windows:
+            w_text = " ".join(raw_sentences[i]["text"] for i in w_indices)
+            w_res = _score_prose_window(w_text)
+            window_results.append(w_res)
+            for s_idx in w_indices:
+                sent_window_scores[s_idx].append(w_res["score"])
+
+        # Aggregate window-level engine diagnostics (weighted by word count)
+        total_w_words = sum(w["word_count"] for w in window_results) or 1
+        stylo_score = sum(w["stylo_score"] * w["word_count"] for w in window_results) / total_w_words
+        ml_score = sum(w["ml_score"] * w["word_count"] for w in window_results) / total_w_words
+        disc_score = sum(w["disc_score"] * w["word_count"] for w in window_results) / total_w_words
+        avg_tfidf = sum(w["ml_details"]["tfidf_model_prob"] * w["word_count"] for w in window_results) / total_w_words
+        avg_trees = sum(w["ml_details"]["stylometry_tree_prob"] * w["word_count"] for w in window_results) / total_w_words
+        ml_scores = {
+            "tfidf_model_prob": round(avg_tfidf, 4),
+            "stylometry_tree_prob": round(avg_trees, 4),
+            "ml_ensemble_prob": round(ml_score, 4),
+        }
         engine_scores = [ml_score, disc_score, stylo_score]
 
-    final_score = max(0.01, min(0.99, raw_final))
-    verdict = _verdict_from_score(final_score)
-    confidence = _confidence_assessment(int(stylo["word_count"]), engine_scores)
-
-    # 6) Per-sentence heatmap & detailed "qué partes y por qué" diagnostics
-    lang = discourse_report["language"]
+    # 5) Score every individual sentence cleanly using its overlapping windows + local signals
     avg_doc_slen = float(stylo["avg_sentence_length"])
     annotated_sentences: List[Dict[str, Any]] = []
     flagged_parts: List[Dict[str, Any]] = []
     callout_counter = 0
 
-    for sent in rust_report.get("sentences", []):
+    prose_words_total = 0
+    high_ai_words = 0
+    med_ai_words = 0
+
+    for idx, sent in enumerate(raw_sentences):
         s_txt = sent["text"]
-        s_uniformity = float(sent["local_uniformity_score"])
-        disc_boost, reasons = score_sentence_discourse(s_txt, lang)
+        wc = int(sent["word_count"])
+        page_num = _page_for_offset(int(sent["start"]), page_spans)
+
+        if is_bp_flags[idx]:
+            annotated_sentences.append({
+                "index": sent["index"],
+                "callout_id": None,
+                "page": page_num,
+                "text": s_txt,
+                "start": sent["start"],
+                "end": sent["end"],
+                "word_count": wc,
+                "score": 0.0,
+                "percent": 0.0,
+                "band": "low",
+                "boilerplate": True,
+                "reasons": ["Elemento estructural (portada, índice, título o referencia bibliográfica) excluido del puntaje IA"],
+            })
+            continue
+
+        prose_words_total += max(wc, 1)
+        w_scores = sent_window_scores.get(idx) or [0.5]
+        # Blend mean & max window probability so an AI passage surrounded by human text still stands out sharply
+        win_mean = sum(w_scores) / len(w_scores)
+        win_peak = max(w_scores)
+        win_base = 0.65 * win_mean + 0.35 * win_peak
+
+        disc_boost, disc_reasons = score_sentence_discourse(s_txt, lang)
         foren_boost, foren_reasons = _sentence_forensic_signals(s_txt)
         lm_sent_info = ml_engine.lm_model.score_text(s_txt)
         lm_sent = lm_sent_info["lm_ai_score"]
 
-        # Blend document prior gently with sentence-specific signals
+        # Keep sentence score tightly anchored to its Turnitin-style window probability
         sent_score = (
-            0.34 * s_uniformity
-            + 0.28 * lm_sent
-            + 0.20 * final_score
-            + disc_boost
+            0.72 * win_base
+            + 0.16 * lm_sent
+            + 0.12 * float(sent["local_uniformity_score"])
+            + 0.70 * disc_boost
             + foren_boost
         )
-        sent_score = max(0.02, min(0.98, sent_score))
+        sent_score = max(0.01, min(0.99, sent_score))
 
         all_reasons: List[str] = []
         all_reasons.extend(foren_reasons)
-        all_reasons.extend(reasons)
+        all_reasons.extend(disc_reasons)
 
-        if lm_sent >= 0.68:
+        if win_base >= 0.70:
             all_reasons.append(
-                f"Transiciones léxicas altamente predecibles según el modelo n-gram (perplejidad proxy baja: {lm_sent_info['perplexity_proxy']})"
+                f"Bloque contextual clasificado como probable IA ({win_base * 100:.0f}% según ensemble TF-IDF + GBDT + estilometría)"
             )
-        if s_uniformity >= 0.62:
+        elif win_base >= 0.52:
             all_reasons.append(
-                f"Cadencia y extensión uniformes ({sent['word_count']} palabras frente a una media documental de {avg_doc_slen:.1f})"
+                f"Bloque contextual con señales mixtas / posible edición IA ({win_base * 100:.0f}%)"
             )
-        if float(sent["avg_word_len"]) >= 5.5 and int(sent["word_count"]) >= 8:
+        if lm_sent >= 0.72:
             all_reasons.append(
-                f"Densidad léxica formal elevada ({float(sent['avg_word_len']):.1f} caracteres/palabra en promedio)"
+                f"Transiciones léxicas altamente predecibles según modelo n-gram (perplejidad proxy: {lm_sent_info['perplexity_proxy']})"
+            )
+        if float(sent["local_uniformity_score"]) >= 0.65 and sent_score >= 0.52:
+            all_reasons.append(
+                f"Cadencia y extensión uniformes ({wc} palabras; media documental {avg_doc_slen:.1f})"
+            )
+        if float(sent["avg_word_len"]) >= 5.5 and wc >= 9 and sent_score >= 0.52:
+            all_reasons.append(
+                f"Densidad léxica formal elevada ({float(sent['avg_word_len']):.1f} caracteres/palabra)"
             )
         if effective_mode == "code" and code_report is not None:
             for sig in code_report.get("matched_signals", []):
@@ -241,10 +395,17 @@ def analyze_submission(
                 if sample_tok and sample_tok in s_txt:
                     all_reasons.append(f"Código IA: {sig['signal']} ({sample_tok})")
         if not all_reasons:
-            all_reasons.append("Patrón estilístico dentro de rango normal")
+            quirks = count_human_orthographic_quirks(s_txt, lang)
+            if quirks > 0:
+                all_reasons.append("Rasgos ortográficos/estilísticos naturales consistentes con escritura humana")
+            else:
+                all_reasons.append("Patrón estilístico consistente con autoría humana")
 
-        band = "high" if sent_score >= 0.66 else ("medium" if sent_score >= 0.46 else "low")
-        page_num = _page_for_offset(int(sent["start"]), page_spans)
+        band = "high" if sent_score >= 0.70 else ("medium" if sent_score >= 0.52 else "low")
+        if band == "high":
+            high_ai_words += max(wc, 1)
+        elif band == "medium":
+            med_ai_words += max(wc, 1)
 
         callout_id: int | None = None
         if band in ("high", "medium"):
@@ -258,15 +419,41 @@ def analyze_submission(
             "text": s_txt,
             "start": sent["start"],
             "end": sent["end"],
-            "word_count": sent["word_count"],
+            "word_count": wc,
             "score": round(sent_score, 4),
             "percent": round(sent_score * 100.0, 1),
             "band": band,
+            "boilerplate": False,
             "reasons": all_reasons[:5],
         }
         annotated_sentences.append(entry)
         if callout_id is not None:
             flagged_parts.append(entry)
+
+    # 6) Turnitin-style Final Document AI Percentage!
+    if effective_mode != "code":
+        if len(window_results) <= 1:
+            # Single-window short text -> direct calibrated window probability
+            raw_final = window_results[0]["score"] if window_results else 0.5
+        else:
+            # Multi-window document -> Turnitin-style word-weighted AI prose coverage!
+            prose_denom = max(prose_words_total, 1)
+            coverage = (high_ai_words + 0.45 * med_ai_words) / prose_denom
+            mean_win = sum(w["score"] * w["word_count"] for w in window_results) / (
+                sum(w["word_count"] for w in window_results) or 1
+            )
+            if coverage <= 0.02 and mean_win < 0.45:
+                # Zero flagged passages -> clean Turnitin-style low human score (e.g. 2%–12%, never 45%!)
+                raw_final = min(0.18, mean_win * 0.45)
+            else:
+                raw_final = 0.78 * coverage + 0.22 * mean_win
+
+        if combined_forensic_risk >= 0.30:
+            raw_final = min(0.99, raw_final + 0.20 * combined_forensic_risk)
+        final_score = max(0.01, min(0.99, raw_final))
+
+    verdict = _verdict_from_score(final_score)
+    confidence = _confidence_assessment(prose_words_total or int(stylo["word_count"]), engine_scores)
 
     report = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -278,6 +465,14 @@ def analyze_submission(
         "overall_ai_percent": round(final_score * 100.0, 1),
         "verdict": verdict,
         "confidence": confidence,
+        "analysis_stats": {
+            "total_words": int(stylo["word_count"]),
+            "prose_words_evaluated": prose_words_total,
+            "windows_evaluated": len(window_results),
+            "high_ai_words": high_ai_words,
+            "mixed_ai_words": med_ai_words,
+            "boilerplate_sentences_skipped": sum(1 for f in is_bp_flags if f),
+        },
         "engines": {
             "rust_stylometry": {
                 "score": round(stylo_score, 4),
@@ -325,13 +520,12 @@ def compare_authorship(baseline_text: str, submission_text: str) -> Dict[str, An
 
     r_base = run_rust_core(baseline_text)
     r_sub = run_rust_core(submission_text)
-    d_base = analyze_discourse(baseline_text, lm_model=None)
-    d_sub = analyze_discourse(submission_text, lm_model=None)
+    d_base = analyze_discourse(baseline_text, lm_model=ml_engine.lm_model)
+    d_sub = analyze_discourse(submission_text, lm_model=ml_engine.lm_model)
 
     v_base = extract_numeric_vector(r_base, d_base)
     v_sub = extract_numeric_vector(r_sub, d_sub)
 
-    # Standardize using the trained scaler for fair distance across feature scales
     if ml_engine.is_trained:
         vb_s = ml_engine.scaler.transform(v_base.reshape(1, -1))[0]
         vs_s = ml_engine.scaler.transform(v_sub.reshape(1, -1))[0]
@@ -340,7 +534,6 @@ def compare_authorship(baseline_text: str, submission_text: str) -> Dict[str, An
 
     denom = float(np.linalg.norm(vb_s) * np.linalg.norm(vs_s))
     cosine_sim = float(np.dot(vb_s, vs_s) / denom) if denom > 1e-9 else 0.0
-    # Map cosine similarity [-1, 1] -> style consistency [0, 100]
     style_consistency_pct = round(((cosine_sim + 1.0) / 2.0) * 100.0, 1)
     euclid = float(np.linalg.norm(vb_s - vs_s))
 
@@ -420,6 +613,7 @@ def build_markdown_report(report: Dict[str, Any]) -> str:
     stylo = report["engines"]["rust_stylometry"]["metrics"]
     forensics = report["engines"]["forensics"]
     disc = report["engines"]["discourse_and_lm"]["details"]
+    stats = report.get("analysis_stats", {})
     lines = [
         "# Reporte Forense de Detección de IA — LabIA (Laboratorio 1)",
         "",
@@ -428,10 +622,11 @@ def build_markdown_report(report: Dict[str, Any]) -> str:
         f"- **Modo:** {report['mode']} | **Idioma detectado:** {report['language'].upper()}",
         f"- **Probabilidad estimada de IA:** **{report['overall_ai_percent']}%** ({report['verdict']['label']})",
         f"- **Nivel de confianza:** {report['confidence']['level'].upper()} ({int(report['confidence']['score'] * 100)}%)",
+        f"- **Ventanas analizadas:** {stats.get('windows_evaluated', 1)} | **Palabras de prosa evaluadas:** {stats.get('prose_words_evaluated', stylo['word_count'])} (excluyendo portadas/índices/referencias)",
         "",
         "## Desglose por Motor",
         f"- **Motor Rust (Estilometría & Entropía):** {report['engines']['rust_stylometry']['percent']}%",
-        f"- **Motor Python ML (Ensemble TF-IDF + ExtraTrees):** {report['engines']['python_ml']['percent']}%",
+        f"- **Motor Python ML (Ensemble Calibrado):** {report['engines']['python_ml']['percent']}%",
         f"- **Discurso Bilingüe & Perplejidad N-gram:** {report['engines']['discourse_and_lm']['percent']}%",
         f"- **Riesgo Forense (Unicode / Metadatos):** {forensics['percent']}%",
         "",

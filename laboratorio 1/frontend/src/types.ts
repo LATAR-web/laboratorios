@@ -17,6 +17,7 @@ export interface SentenceAnnotation {
   score: number;
   percent?: number;
   band: "low" | "medium" | "high";
+  boilerplate?: boolean;
   reasons: string[];
 }
 
@@ -136,6 +137,14 @@ export interface AnalysisReport {
     code_analysis: CodeAnalysis | null;
   };
   metadata: Record<string, unknown>;
+  analysis_stats?: {
+    total_words: number;
+    prose_words_evaluated: number;
+    windows_evaluated: number;
+    high_ai_words: number;
+    mixed_ai_words: number;
+    boilerplate_sentences_skipped: number;
+  };
   sentences: SentenceAnnotation[];
   flagged_parts?: SentenceAnnotation[];
   markdown_report: string;

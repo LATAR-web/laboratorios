@@ -220,7 +220,7 @@ function renderReport(report: AnalysisReport): void {
             `;
           })
           .join("")
-      : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (≥ 46%).</p>`;
+      : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (≥ 52%).</p>`;
 
   const findingsHtml =
     foren.findings.length > 0
@@ -274,6 +274,14 @@ function renderReport(report: AnalysisReport): void {
     .join("");
 
   const noteLine = report.confidence.warnings[0] ?? "";
+  const st = report.analysis_stats;
+  const statsLine =
+    st && st.windows_evaluated > 0
+      ? `${st.windows_evaluated} bloque(s) de prosa · ${st.prose_words_evaluated} palabras evaluadas` +
+        (st.boilerplate_sentences_skipped > 0
+          ? ` · ${st.boilerplate_sentences_skipped} líneas de portada/índice/referencias omitidas`
+          : "")
+      : "";
 
   container.innerHTML = `
     <div class="ii-card verdict-card">
@@ -285,6 +293,7 @@ function renderReport(report: AnalysisReport): void {
           <span class="chip">Confianza ${escapeHtml(report.confidence.level)}</span>
         </div>
         <p class="verdict-summary">${escapeHtml(report.verdict.summary)}</p>
+        ${statsLine ? `<p class="muted small" style="margin:0">${escapeHtml(statsLine)}</p>` : ""}
         <div class="footer-left">
           ${pdfButtonsHtml}
           <button type="button" class="ii-btn outlined sm" id="btn-export-md">MD</button>
@@ -351,7 +360,7 @@ function renderReport(report: AnalysisReport): void {
     qs<HTMLDivElement>("#sentence-inspector").innerHTML = `
       <div class="inspector-head">
         <strong>Oración #${sent.index + 1}</strong>
-        <span class="badge sev-${sent.band}">${(sent.score * 100).toFixed(1)}% IA</span>
+        <span class="badge sev-${sent.band}">${sent.boilerplate ? "Omitido (portada/índice/refs)" : `${(sent.score * 100).toFixed(1)}% IA`}</span>
         <span class="muted small">${sent.word_count} palabras</span>
       </div>
       <div class="inspector-reasons">

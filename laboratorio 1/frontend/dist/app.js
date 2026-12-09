@@ -102,8 +102,8 @@ function levelColor(level) {
   return "var(--sem-low)";
 }
 function scoreToLevel(percent) {
-  if (percent >= 68) return "high";
-  if (percent >= 42) return "medium";
+  if (percent >= 65) return "high";
+  if (percent >= 30) return "medium";
   return "low";
 }
 function renderGaugeSvg(percent, label) {
@@ -748,7 +748,7 @@ function renderReport(report) {
                 </div>
               </div>
             `;
-  }).join("") : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (\u2265 46%).</p>`;
+  }).join("") : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (\u2265 52%).</p>`;
   const findingsHtml = foren.findings.length > 0 ? foren.findings.map(
     (f) => `
           <div class="finding-row">
@@ -786,6 +786,8 @@ function renderReport(report) {
     `
   ).join("");
   const noteLine = report.confidence.warnings[0] ?? "";
+  const st = report.analysis_stats;
+  const statsLine = st && st.windows_evaluated > 0 ? `${st.windows_evaluated} bloque(s) de prosa \xB7 ${st.prose_words_evaluated} palabras evaluadas` + (st.boilerplate_sentences_skipped > 0 ? ` \xB7 ${st.boilerplate_sentences_skipped} l\xEDneas de portada/\xEDndice/referencias omitidas` : "") : "";
   container.innerHTML = `
     <div class="ii-card verdict-card">
       <div>${renderGaugeSvg(report.overall_ai_percent, report.verdict.label)}</div>
@@ -796,6 +798,7 @@ function renderReport(report) {
           <span class="chip">Confianza ${escapeHtml(report.confidence.level)}</span>
         </div>
         <p class="verdict-summary">${escapeHtml(report.verdict.summary)}</p>
+        ${statsLine ? `<p class="muted small" style="margin:0">${escapeHtml(statsLine)}</p>` : ""}
         <div class="footer-left">
           ${pdfButtonsHtml}
           <button type="button" class="ii-btn outlined sm" id="btn-export-md">MD</button>
@@ -861,7 +864,7 @@ function renderReport(report) {
     qs("#sentence-inspector").innerHTML = `
       <div class="inspector-head">
         <strong>Oraci\xF3n #${sent.index + 1}</strong>
-        <span class="badge sev-${sent.band}">${(sent.score * 100).toFixed(1)}% IA</span>
+        <span class="badge sev-${sent.band}">${sent.boilerplate ? "Omitido (portada/\xEDndice/refs)" : `${(sent.score * 100).toFixed(1)}% IA`}</span>
         <span class="muted small">${sent.word_count} palabras</span>
       </div>
       <div class="inspector-reasons">

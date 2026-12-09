@@ -105,6 +105,76 @@
     "text": "Actualización rápida del sprint: ya quedó el módulo de exportación CSV y corregí el bug donde los acentos salían rotos en Excel de Windows (faltaba el BOM UTF-8). Todavía me falta revisar por qué falla el filtro por rango de fechas cuando el usuario deja vacío el campo final. Mañana temprano subo el PR para que lo revisen antes de la demo con cliente."
   },
   {
+    "id": "es_human_16",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_formal",
+    "text": "El análisis de los registros pluviométricos de la cuenca del valle de México entre 1998 y 2023 revela un desplazamiento estacional que rara vez aparece en los promedios anuales. Mayo y junio muestran lluvias cada vez más espaciadas, mientras que septiembre concentra tormentas breves capaces de saturar el drenaje profundo en menos de cuarenta minutos. Esto obliga a replantear la capacidad de los vasos reguladores del poniente, diseñados bajo curvas de intensidad calculadas hace más de medio siglo."
+  },
+  {
+    "id": "es_human_17",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_formal",
+    "text": "En la economía mexicana de los años setenta, la sustitución de importaciones ya mostraba síntomas claros de agotamiento antes del auge petrolero. Las industrias protegidas dependían de maquinaria extranjera que encarecía la balanza comercial cada vez que el mercado interno crecía. Cuando el precio del crudo cayó en 1981, el déficit acumulado hizo insostenible el tipo de cambio fijo y precipitó la crisis de deuda que marcó toda la década siguiente."
+  },
+  {
+    "id": "es_human_18",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_estudiante",
+    "text": "Para el ejemplo en el que me basare en este trabajo elegi el caso de las tiendas digitales de consolas. Cuando compras un juego en disco lo puedes prestar, vender o quedartelo aunque cierren los servidores. Con el formato digital eso desaparece por completo y quedas amarrado al precio que quiera poner la tienda oficial. Si suben un juego viejo a setenta dolares no te queda de otra mas que esperarte a que pongan una rebaja o simplemente no comprarlo."
+  },
+  {
+    "id": "es_human_19",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_estudiante",
+    "text": "Al revisar el codigo del microcontrolador nos dimos cuenta de que el pin PWM no estaba entregando los 50 Hz que pide el servomotor. Checamos el prescaler del timer y habiamos puesto 64 en lugar de 256, por eso el brazo temblaba todo raro en cuanto prendiamos la fuente. Lo corregimos en el registro TCCR1B y ya se movio suave de 0 a 180 grados sin brincar."
+  },
+  {
+    "id": "es_human_20",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_formal",
+    "text": "Las redes convolucionales entrenadas con pocas muestras médicas suelen memorizar artefactos del escáner en vez de aprender lesiones reales. En nuestras pruebas con radiografías de dos hospitales distintos, la precisión cayó del 94% al 71% apenas cambiamos el conjunto de validación al centro externo. Normalizar el contraste y recortar las etiquetas metálicas de las esquinas redujo esa brecha casi a la mitad, aunque todavía falta validar con placas pediátricas."
+  },
+  {
+    "id": "es_human_21",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_estudiante",
+    "text": "Muchos piensan que tener una sola empresa de agua o luz en una ciudad es malo por definicion, pero si te pones a pensar no tiene sentido romper la calle cinco veces para meter cinco tuberias de distintas compañias. Ahi el problema no es que exista un solo proveedor, sino que nadie vigile si te cobran de mas o si te cortan el servicio tres dias seguidos sin avisar."
+  },
+  {
+    "id": "es_human_22",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_formal",
+    "text": "Frente a las lecturas simplistas que oponen literatura y periodismo, las crónicas de Elena Poniatowska demuestran que el rigor testimonial no riñe con la arquitectura narrativa. Al ensamblar voces anónimas de estudiantes, madres y vecinos sin imponer una voz omnisciente, La noche de Tlatelolco obliga al lector a reconstruir el caos de la plaza desde fragmentos contradictorios. Esa polifonía explica por qué el libro sigue incomodando más de cinco décadas después."
+  },
+  {
+    "id": "es_human_23",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_estudiante",
+    "text": "En el taller de termodinamica medimos la eficiencia del compresor con tres presiones de salida distintas. La verdad el manometro analogico costaba trabajo leerlo porque la aguja vibraba mucho, asi que grabamos un video corto con el celular y sacamos el promedio cuadro por cuadro. No es el metodo mas elegante del mundo pero nos dejo reducir el error respecto a la practica anterior."
+  },
+  {
+    "id": "es_human_24",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_formal",
+    "text": "La discusión sobre la jornada laboral de cuarenta horas en América Latina suele quedar atrapada en comparaciones directas con Europa que omiten la productividad por hora trabajada. En sectores manufactureros con turnos continuos, recortar ocho horas semanales implica contratar una cuarta cuadrilla o automatizar cuellos de botella específicos. Sin incentivos fiscales temporales para pymes, el ajuste tiende a desplazarse hacia salarios reales más bajos."
+  },
+  {
+    "id": "es_human_25",
+    "label": 0,
+    "lang": "es",
+    "category": "universitario_estudiante",
+    "text": "Cuando armamos la maqueta del puente con palitos de madera pensamos que aguantaria facil diez kilos porque los triangulos se veian bien firmes. Al momento de colgar las pesas en el salon trono justo en la union central a los seis kilos y medio. Despues revisando los pedazos rotos vimos que el pegamento blanco no habia secado bien por dentro y ahi se abrio todo."
+  },
+  {
     "id": "es_ai_01",
     "label": 1,
     "lang": "es",
@@ -210,6 +280,76 @@
     "text": "Durante el presente ciclo de desarrollo se alcanzaron avances significativos en la implementación del módulo de exportación de datos y en la resolución de incidencias relacionadas con la codificación de caracteres. Cabe destacar que la estandarización de formatos garantiza una interoperabilidad óptima entre distintas plataformas corporativas y mejora sustancialmente la experiencia del usuario final. Asimismo, el equipo continúa trabajando diligentemente en la optimización de los filtros temporales para asegurar la estabilidad integral del aplicativo previo a su despliegue en producción."
   },
   {
+    "id": "es_ai_16",
+    "label": 1,
+    "lang": "es",
+    "category": "economia_sutil",
+    "text": "Desde el punto de vista de la oferta y la demanda, el monopolista puede decidir cuánto producto ofrecer y establecer un precio de acuerdo con las condiciones del mercado. Sin embargo, esto no significa que pueda fijar cualquier precio sin consecuencias, ya que un precio demasiado elevado reducirá la cantidad demandada por los consumidores. Por ello, los consumidores están en una situación distinta a la de un mercado competitivo, donde existen múltiples alternativas disponibles. En consecuencia, el monopolio se caracteriza principalmente por la ausencia de competencia directa."
+  },
+  {
+    "id": "es_ai_17",
+    "label": 1,
+    "lang": "es",
+    "category": "tecnologia_sutil",
+    "text": "La computación en la nube ha transformado la manera en que tanto las grandes corporaciones como las pequeñas empresas gestionan su infraestructura tecnológica. Al trasladar el almacenamiento y el procesamiento hacia servidores remotos, las organizaciones reducen los costos iniciales de hardware y obtienen una mayor flexibilidad operativa. No obstante, esta arquitectura introduce retos vinculados con la latencia de red, la dependencia de proveedores externos y la protección de datos sensibles. Por lo tanto, evaluar las necesidades específicas de cada proyecto permite seleccionar la solución más adecuada."
+  },
+  {
+    "id": "es_ai_18",
+    "label": 1,
+    "lang": "es",
+    "category": "definicion_ia",
+    "text": "El monopolio natural se define como una situación en la que una sola empresa puede suministrar un bien o servicio a todo el mercado de manera más eficiente que varias empresas competidoras. Esta eficiencia no surge de una restricción artificial de la oferta, sino de las características inherentes a la estructura de costos del sector. Por ejemplo, la infraestructura de transmisión eléctrica requiere inversiones elevadas y duplicar las redes resultaría económicamente inviable. De esta manera, la regulación estatal busca proteger a los usuarios frente a posibles abusos tarifarios."
+  },
+  {
+    "id": "es_ai_19",
+    "label": 1,
+    "lang": "es",
+    "category": "ingenieria_sutil",
+    "text": "El aprendizaje automático permite a los sistemas informáticos identificar patrones complejos en grandes conjuntos de datos sin necesidad de una programación explícita para cada regla. A través de algoritmos supervisados y no supervisados, los modelos ajustan sus parámetros internos de forma iterativa con el fin de minimizar el error predictivo. Sin embargo, la calidad de los resultados depende directamente de la limpieza, representatividad y balance de los datos de entrenamiento. Por consiguiente, el preprocesamiento constituye una etapa crítica dentro de cualquier flujo de ciencia de datos."
+  },
+  {
+    "id": "es_ai_20",
+    "label": 1,
+    "lang": "es",
+    "category": "negocios_sutil",
+    "text": "La automatización industrial impulsa un aumento sostenido en la productividad operativa y contribuye a reducir los márgenes de error humano en las líneas de ensamblaje. Al integrar sensores inteligentes con plataformas de análisis en tiempo real, las fábricas pueden anticipar fallos mecánicos y programar mantenimientos preventivos con mayor precisión. No obstante, esta transición exige programas continuos de capacitación laboral para que los trabajadores puedan adaptarse a roles técnicos más especializados. De este modo, las empresas logran equilibrar la competitividad económica con el desarrollo del talento humano."
+  },
+  {
+    "id": "es_ai_21",
+    "label": 1,
+    "lang": "es",
+    "category": "energia_sutil",
+    "text": "La transición hacia fuentes de energía renovable constituye una prioridad estratégica para disminuir las emisiones de gases de efecto invernadero y fortalecer la seguridad energética. Tecnologías como la generación solar fotovoltaica y la energía eólica han reducido considerablemente sus costos de instalación durante la última década. Sin embargo, su naturaleza intermitente plantea desafíos técnicos relevantes para mantener la estabilidad de las redes eléctricas nacionales. Por ello, el desarrollo de sistemas avanzados de almacenamiento mediante baterías resulta clave para consolidar este cambio de modelo."
+  },
+  {
+    "id": "es_ai_22",
+    "label": 1,
+    "lang": "es",
+    "category": "ciberseguridad_sutil",
+    "text": "La ciberseguridad organizacional requiere una estrategia proactiva que combine controles técnicos actualizados con una cultura sólida de prevención entre los empleados. Dado que la mayoría de los incidentes de intrusión aprovechan errores humanos o credenciales comprometidas, la implementación de autenticación multifactor reduce significativamente la superficie de ataque. Asimismo, la realización periódica de auditorías de vulnerabilidades permite detectar brechas críticas antes de que puedan ser explotadas por actores maliciosos. En este contexto, la resiliencia digital se convierte en un factor determinante para la continuidad del negocio."
+  },
+  {
+    "id": "es_ai_23",
+    "label": 1,
+    "lang": "es",
+    "category": "salud_sutil",
+    "text": "La telemedicina ha ampliado el acceso a servicios de atención primaria en comunidades rurales y zonas con limitada disponibilidad de especialistas médicos. Mediante consultas virtuales seguras y dispositivos de monitoreo remoto, los profesionales pueden realizar el seguimiento oportuno de pacientes con enfermedades crónicas sin requerir traslados constantes. Sin embargo, la brecha de conectividad digital y la necesidad de marcos regulatorios claros siguen limitando su adopción uniforme. Por lo tanto, fortalecer la infraestructura tecnológica sanitaria resulta indispensable para aprovechar todo su potencial."
+  },
+  {
+    "id": "es_ai_24",
+    "label": 1,
+    "lang": "es",
+    "category": "educacion_sutil",
+    "text": "El aprendizaje basado en proyectos promueve una participación más activa de los estudiantes al vincular los contenidos teóricos con problemáticas reales de su entorno. A diferencia de los métodos expositivos tradicionales, esta metodología incentiva la investigación autónoma, la colaboración en equipo y la toma de decisiones fundamentadas. No obstante, su aplicación efectiva exige una planificación docente detallada y criterios de evaluación transparentes que valoren tanto el proceso como el producto final. De esta forma, los alumnos desarrollan competencias transversales útiles para su futuro profesional."
+  },
+  {
+    "id": "es_ai_25",
+    "label": 1,
+    "lang": "es",
+    "category": "derecho_sutil",
+    "text": "La protección de datos personales en entornos digitales se ha convertido en un eje central para preservar la privacidad y la confianza de los ciudadanos. Las legislaciones modernas establecen principios estrictos como el consentimiento informado, la minimización de la información recopilada y el derecho a la supresión de registros. Sin embargo, la rápida expansión de plataformas globales dificulta la fiscalización efectiva y exige mecanismos de cooperación internacional más ágiles. En consecuencia, equilibrar la innovación tecnológica con las garantías individuales sigue siendo un reto prioritario."
+  },
+  {
     "id": "en_human_01",
     "label": 0,
     "lang": "en",
@@ -280,6 +420,20 @@
     "text": "During the pendulum lab we timed ten oscillations per trial instead of one to cut down reaction-time jitter on the stopwatch. Even so, the 20 cm string was tough to track accurately because it swung too fast and bumped the clamp twice. Plotting T squared against length gave a straight line whose slope put local gravity at 9.68 m/s², slightly low but reasonable given air drag."
   },
   {
+    "id": "en_human_11",
+    "label": 0,
+    "lang": "en",
+    "category": "academic_formal",
+    "text": "Urban tree canopy maps rarely match lived heat exposure at street level because satellite thermal pixels average asphalt roofs with shaded sidewalks thirty meters apart. In our Phoenix transect measurements, bus stops lacking overhead awnings ran nine degrees hotter than adjacent residential alleys at two in the afternoon. Planting shade corridors along transit routes delivers faster relief than citywide sapling quotas."
+  },
+  {
+    "id": "en_human_12",
+    "label": 0,
+    "lang": "en",
+    "category": "academic_formal",
+    "text": "Standard database benchmarks routinely overstate real-world throughput by keeping working sets warm inside RAM. When we replayed forty-eight hours of anonymized retail checkout traffic against NVMe storage, tail latency spiked fourfold during nightly inventory reconciliation. Partitioning hot ledger rows by store region solved most of the lock contention without upgrading hardware."
+  },
+  {
     "id": "en_ai_01",
     "label": 1,
     "lang": "en",
@@ -348,5 +502,131 @@
     "lang": "en",
     "category": "lab_report",
     "text": "The simple pendulum experiment provides an accessible yet rigorous methodology for empirically determining gravitational acceleration. By measuring multiple consecutive oscillations across varied string lengths, random timing uncertainties can be systematically attenuated. Furthermore, linear regression analysis of squared period versus pendulum length demonstrates strong concordance with classical Newtonian mechanics. Thus, the laboratory exercise underscores the value of precision measurement and error propagation analysis."
+  },
+  {
+    "id": "en_ai_11",
+    "label": 1,
+    "lang": "en",
+    "category": "subtle_urban",
+    "text": "Urban green infrastructure offers an effective strategy for mitigating heat island effects and improving thermal comfort in densely populated cities. By expanding tree canopy coverage and incorporating permeable surfaces, municipal planners can lower ambient temperatures while enhancing stormwater management. However, achieving equitable cooling benefits requires targeted investment in underserved neighborhoods that experience disproportionate heat exposure. Therefore, data-driven urban forestry initiatives represent a valuable component of climate adaptation."
+  },
+  {
+    "id": "en_ai_12",
+    "label": 1,
+    "lang": "en",
+    "category": "subtle_db",
+    "text": "Optimizing relational database performance under high-concurrency workloads requires careful alignment between storage architectures, indexing strategies, and query execution plans. While in-memory caching significantly accelerates read operations, sustained write traffic can introduce lock contention and elevate tail latency. Consequently, implementing horizontal partitioning alongside regular index maintenance enables engineering teams to sustain predictable response times as data volumes expand."
+  },
+  {
+    "id": "es_human_26",
+    "label": 0,
+    "lang": "es",
+    "category": "ia_tecnologia_humano",
+    "text": "Muchos hablan de la inteligencia artificial en la nube como si fuera barata, pero en cuanto una empresa empieza a procesar miles de consultas diarias las facturas de servidores se disparan horrible. Por eso ultimamente se ha puesto de moda correr modelos chicos directo en la computadora o en el telefono, lo que le dicen edge IA. No resuelve todo, claro, pero para tareas repetitivas te ahorras latencia y evitas mandar datos privados a servidores ajenos."
+  },
+  {
+    "id": "es_human_27",
+    "label": 0,
+    "lang": "es",
+    "category": "monopolio_economia_humano",
+    "text": "Cuando una sola empresa controla casi todo el mercado de un producto basico o de un sistema operativo, el consumidor pierde margen para elegir y termina pagando lo que le pongan enfrente. En Mexico hemos visto ese pleito durante años con las telecomunicaciones y las plataformas digitales: aunque existan leyes de competencia economica, multar a una compañia gigante tarda tanto en tribunales que para cuando sale la sentencia ya saco del juego a los competidores chicos."
+  },
+  {
+    "id": "es_human_28",
+    "label": 0,
+    "lang": "es",
+    "category": "sistemas_algoritmos_humano",
+    "text": "En la practica de sistemas operativos del viernes nos pidieron comparar tres algoritmos de planificacion de procesos usando datos reales de carga en un servidor Linux. Al principio crei que el algoritmo por prioridades iba a ganar facil, pero cuando metimos veinte hilos pesados al mismo tiempo los procesos cortos se quedaron esperando casi cuatro segundos. Tuvimos que bajar el quantum y volver a correr las pruebas tres veces para que la grafica tuviera sentido."
+  },
+  {
+    "id": "es_human_29",
+    "label": 0,
+    "lang": "es",
+    "category": "derecho_datos_formal_humano",
+    "text": "La reforma constitucional en materia de transparencia y proteccion de datos personales reconfiguro el esquema institucional vigente desde 2010 en Mexico. Al trasladar facultades de vigilancia hacia dependencias del ejecutivo federal, varios juristas han advertido que el equilibrio entre acceso a la informacion publica y resguardo de registros ciudadanos queda sujeto a criterios administrativos cambiantes. Las empresas que manejan bases de clientes enfrentan, ademas, dudas practicas sobre sanciones y plazos de auditoria."
+  },
+  {
+    "id": "es_human_30",
+    "label": 0,
+    "lang": "es",
+    "category": "ia_empresas_formal_humano",
+    "text": "Las encuestas recientes del Banco de Mexico muestran una brecha marcada en la adopcion real de herramientas de inteligencia artificial dentro del sector productivo nacional. Mientras los bancos y cadenas comerciales grandes destinan presupuestos especificos a analitica de datos y automatizacion de inventarios, mas de la mitad de las empresas medianas todavia lidian con registros en hojas de calculo dispersas. Sin estandarizar primero esos sistemas internos, comprar licencias costosas rara vez produce mejoras medibles."
+  },
+  {
+    "id": "es_human_31",
+    "label": 0,
+    "lang": "es",
+    "category": "energia_industria_humano",
+    "text": "Instalar paneles solares en una nave industrial en Queretaro ya no cuesta lo que costaba hace ocho años, pero el verdadero cuello de botella hoy esta en los tramites de interconexion con la red electrica y en los transformadores saturados de algunos parques industriales. Varios ingenieros de planta con los que platicamos en la visita tecnica dijeron que prefieren invertir primero en corregir el factor de potencia y cambiar motores viejos antes de meterse a proyectos grandes de generacion."
+  },
+  {
+    "id": "es_ai_26",
+    "label": 1,
+    "lang": "es",
+    "category": "historia_sutil",
+    "text": "El comercio marítimo en el Mediterráneo durante la Baja Edad Media impulsó transformaciones profundas en las instituciones financieras y jurídicas de las ciudades portuarias. El desarrollo de contratos mercantiles, seguros marítimos y letras de cambio redujo los riesgos asociados a las travesías prolongadas y facilitó la circulación de capitales entre regiones distantes. Asimismo, estos mecanismos sentaron las bases de prácticas contables que perduraron durante los siglos posteriores."
+  },
+  {
+    "id": "es_ai_27",
+    "label": 1,
+    "lang": "es",
+    "category": "literatura_sutil",
+    "text": "La narrativa latinoamericana del siglo XX renovó las técnicas de representación temporal mediante la superposición de voces y perspectivas fragmentadas. A través del entrelazamiento entre memoria colectiva y experiencia individual, diversas novelas exploraron las tensiones sociales derivadas de la modernización acelerada. De esta manera, la experimentación formal no constituyó un mero ejercicio estético, sino un recurso expresivo para interrogar la identidad histórica de la región."
+  },
+  {
+    "id": "es_ai_28",
+    "label": 1,
+    "lang": "es",
+    "category": "biologia_sutil",
+    "text": "La simbiosis entre hongos micorrícicos y raíces vegetales desempeña una función determinante en el equilibrio nutricional de los ecosistemas forestales. Mediante extensas redes subterráneas, estos organismos intercambian minerales esenciales por compuestos carbonados producidos durante la fotosíntesis, incrementando la resistencia de las plantas frente a periodos prolongados de sequía. Por consiguiente, conservar la diversidad microbiana del suelo resulta indispensable para mantener la productividad biológica a largo plazo."
+  },
+  {
+    "id": "es_ai_29",
+    "label": 1,
+    "lang": "es",
+    "category": "sociologia_sutil",
+    "text": "La expansión del transporte público masivo en las áreas metropolitanas influye de manera directa en la movilidad social y en el acceso equitativo a oportunidades laborales. Cuando las redes de conexión reducen los tiempos de traslado desde las zonas periféricas, se fortalecen los vínculos comunitarios y disminuye la segregación territorial acumulada durante décadas. Sin embargo, garantizar la continuidad de estos beneficios requiere planificación urbana integrada y financiamiento público estable."
+  },
+  {
+    "id": "es_ai_30",
+    "label": 1,
+    "lang": "es",
+    "category": "filosofia_sutil",
+    "text": "La reflexión ética contemporánea enfrenta el desafío de reformular nociones clásicas de responsabilidad ante problemas colectivos de alcance planetario. A diferencia de los dilemas morales tradicionales centrados en acciones individuales inmediatas, fenómenos como la degradación ambiental involucran consecuencias acumulativas que afectan a generaciones futuras. En este sentido, diversos pensadores proponen ampliar el horizonte deliberativo hacia principios de justicia intergeneracional y precaución institucional."
+  },
+  {
+    "id": "es_ai_31",
+    "label": 1,
+    "lang": "es",
+    "category": "psicologia_sutil",
+    "text": "La regulación emocional durante la adolescencia constituye un proceso gradual influenciado tanto por la maduración neurobiológica como por el entorno familiar y escolar. Diversos estudios longitudinales indican que la disponibilidad de espacios de diálogo respetuoso favorece la adquisición de estrategias adaptativas frente al estrés cotidiano. Por ello, los programas preventivos orientados al bienestar socioemocional integran de forma complementaria a docentes, familias y profesionales de la salud."
+  },
+  {
+    "id": "en_human_13",
+    "label": 0,
+    "lang": "en",
+    "category": "tech_ai_human",
+    "text": "Everyone pitches cloud AI APIs as plug-and-play until finance opens the first monthly invoice after a traffic spike. On our last client project we ran a quantized 7B model locally on a single workstation GPU instead, and while the answers were slightly terser than the hosted frontier model, latency stayed under 200ms and legal stopped panicking about customer records leaving the building."
+  },
+  {
+    "id": "en_human_14",
+    "label": 0,
+    "lang": "en",
+    "category": "economics_monopoly_human",
+    "text": "Antitrust cases move at glacial speed compared to software markets. By the time regulators finished arguing over whether a dominant platform unfairly buried rival apps in search results, three competing startups had already run out of cash or been bought up. Even when big fines land years later, investors treat them like a routine parking ticket rather than a real deterrent."
+  },
+  {
+    "id": "en_ai_13",
+    "label": 1,
+    "lang": "en",
+    "category": "subtle_history",
+    "text": "Maritime trade networks across the late medieval Mediterranean fostered enduring innovations in commercial law and financial intermediation. Through standardized shipping contracts, shared risk ventures, and bills of exchange, merchants mitigated the uncertainties of long-distance voyages while expanding credit availability across port cities. Consequently, these institutional arrangements laid crucial foundations for the broader commercial expansion of early modern Europe."
+  },
+  {
+    "id": "en_ai_14",
+    "label": 1,
+    "lang": "en",
+    "category": "subtle_ecology",
+    "text": "Mycorrhizal fungal networks play an integral role in sustaining nutrient cycling and ecological resilience across temperate forest ecosystems. By facilitating the reciprocal exchange of phosphorus, nitrogen, and photosynthetic carbon between plant roots and soil microbes, these symbiotic associations enhance drought tolerance and seedling establishment. Therefore, preserving below-ground biodiversity represents an essential priority for long-term forest stewardship."
   }
 ]
