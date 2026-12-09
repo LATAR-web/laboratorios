@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxFemina Lab · Laboratorio 2 (iNiR Material)</title>
+  <link rel="stylesheet" href="/static/inir-material.css?v=__CACHE_BUST__" />
+  <link rel="stylesheet" href="/static/vox-studio.css?v=__CACHE_BUST__" />
+</head>
+<body>
+  <div class="ii-shell" id="ii-shell">
+    <div class="ii-window">
+      <!-- SIDEBAR -->
+      <aside class="ii-sidebar" aria-label="Navegación principal">
+        <div class="ii-brand">
+          <div class="ii-brand-icon">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/></svg>
+          </div>
+          <div class="ii-brand-text">
+            <div class="ii-brand-name">VoxFemina</div>
+            <div class="ii-brand-sub"><span class="ii-dot"></span>Laboratorio 2</div>
+          </div>
+        </div>
+
+        <nav class="ii-nav" role="tablist">
+          <button type="button" class="ii-nav-item active" data-tab="pipewire" data-title="Discord en Vivo (Micrófono Virtual)" data-sub="Enruta tu voz femenina en tiempo real hacia Discord / Vesktop / OBS vía PipeWire" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            <span class="ii-nav-label">Discord Vivo</span>
+            <span class="ii-nav-badge" id="nav-pw-badge">OFF</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="studio" data-title="Estudio DSP & A/B" data-sub="Graba, compara Antes/Después y calibra los 10 parámetros acústicos" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+            <span class="ii-nav-label">Estudio A/B</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="realtime" data-title="Monitor Web" data-sub="Escucha tu voz en el navegador con medidor de zona femenina F0" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z"/></svg>
+            <span class="ii-nav-label">Medidor F0</span>
+          </button>
+
+          <button type="button" class="ii-nav-item" data-tab="library" data-title="Presets & Historial" data-sub="Perfiles femeninos guardados y sesiones procesadas en SQLite" role="tab">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+            <span class="ii-nav-label">Biblioteca</span>
+            <span class="ii-nav-badge" id="nav-hist-count">0</span>
+          </button>
+        </nav>
+
+        <div class="ii-sidebar-footer">
+          <button type="button" id="btn-open-theme" class="ii-btn tonal full-width">
+            <svg viewBox="0 0 24 24" class="ii-icon"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+            <span id="theme-source-tag">Tema iNiR activo</span>
+          </button>
+
+          <div id="theme-popup" class="ii-popup" role="dialog" aria-label="Paleta Material de iNiR">
+            <div class="popup-row">
+              <div class="micro-label">SINCRONIZACIÓN</div>
+              <button type="button" id="btn-sync-inir" class="ii-btn tonal full-width sm active">
+                Usar colores de mi iNiR Shell
+              </button>
+            </div>
+            <div class="popup-row">
+              <div class="micro-label">APARIENCIA</div>
+              <div class="ii-seg">
+                <button type="button" id="seg-light" class="ii-seg-btn active">Claro</button>
+                <button type="button" id="seg-dark" class="ii-seg-btn">Oscuro</button>
+              </div>
+            </div>
+            <div class="popup-row">
+              <div class="micro-label">PALETAS MATERIAL</div>
+              <div id="theme-swatches" class="ii-swatches"></div>
+            </div>
+            <label class="custom-seed-row">
+              <input type="color" id="custom-color-seed" value="#c25478" />
+              <span>Color libre</span>
+              <code id="custom-hex-label">#C25478</code>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN STAGE -->
+      <main class="ii-main">
+        <header class="ii-header">
+          <div>
+            <h1 id="stage-title">Discord en Vivo (Micrófono Virtual)</h1>
+            <p id="stage-sub" class="ii-header-sub">Enruta tu voz femenina en tiempo real hacia Discord / Vesktop / OBS vía PipeWire</p>
+          </div>
+          <div class="ii-header-actions">
+            <span class="vox-badge-ok" id="engine-status-pill">Rust DSP listo</span>
+            <button type="button" id="btn-toggle-mode" class="ii-icon-btn" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro">
+              <svg viewBox="0 0 24 24" class="ii-icon icon-sun"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2a1 1 0 1 0 0-2H2a1 1 0 1 0 0 2zm18 0h2a1 1 0 1 0 0-2h-2a1 1 0 1 0 0 2zM11 2v2a1 1 0 1 0 2 0V2a1 1 0 1 0-2 0zm0 18v2a1 1 0 1 0 2 0v-2a1 1 0 1 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 1 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 1 0 1.41 1.41l1.06-1.06z"/></svg>
+              <svg viewBox="0 0 24 24" class="ii-icon icon-moon"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="ii-content">
+          <!-- ==================== TAB 1: STUDIO & A/B ==================== -->
+          <section class="ii-panel" id="tab-studio">
+            <div class="vox-card">
+              <div class="vox-card-head">
+                <div>
+                  <h2 class="vox-card-title">Perfiles de Voz Femenina</h2>
+                  <p class="vox-card-sub" id="preset-desc">Balance realista de tono y acortamiento del tracto vocal sin efecto ardilla.</p>
+                </div>
+                <div class="vox-action-row">
+                  <button type="button" id="btn-autocalibrate" class="ii-btn tonal sm" title="Calcula pitch y formantes según el F0 detectado de tu voz">
+                    Auto-calibrar a mi F0
+                  </button>
+                  <button type="button" id="btn-reset-params" class="ii-btn outlined sm">Restablecer</button>
+                </div>
+              </div>
+              <div id="preset-strip" class="vox-preset-strip"></div>
+            </div>
+
+            <div class="vox-grid-2" style="margin-top: 16px;">
+              <!-- LEFT: INPUT + DSP CONSOLE -->
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="vox-card">
+                  <div class="vox-card-head">
+                    <div>
+                      <h2 class="vox-card-title">Fuente de Audio</h2>
+                      <p class="vox-card-sub">Graba tu voz, sube un audio (WAV/MP3/OGG/WebM) o prueba la señal de calibración</p>
+                    </div>
+                  </div>
+                  <div class="vox-action-row">
+                    <button type="button" id="btn-record-toggle" class="ii-btn filled">
+                      <span class="vox-rec-dot"></span>
+                      <span id="record-btn-label">Grabar micrófono</span>
+                    </button>
+                    <label class="ii-btn tonal" style="cursor: pointer;">
+                      Subir audio
+                      <input type="file" id="audio-file-input" accept="audio/*" hidden />
+                    </label>
+                    <button type="button" id="btn-run-demo" class="ii-btn outlined">
+                      Probar voz demo (122 Hz)
+                    </button>
+                  </div>
+                  <div id="studio-status" class="vox-card-sub">Listo. Graba una frase o pulsa «Probar voz demo» para empezar.</div>
+                </div>
+
+                <div class="vox-card">
+                  <div class="vox-card-head">
+                    <div>
+                      <h2 class="vox-card-title">Consola DSP Acústica (Rust)</h2>
+                      <p class="vox-card-sub">Pitch y Formantes desacoplados mediante Phase Vocoder + Envolvente Cepstral</p>
+                    </div>
+                    <div class="vox-action-row">
+                      <button type="button" id="btn-reprocess-rvc" class="ii-btn tonal sm" disabled title="Convierte tu grabación con la red neuronal RVC">
+                        Convertir con IA RVC
+                      </button>
+                      <button type="button" id="btn-reprocess" class="ii-btn filled sm" disabled>
+                        Aplicar DSP
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="vox-slider-group">
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <div>
+                          <div class="vox-slider-label">Tono Fundamental (Pitch F0)</div>
+                          <div class="vox-slider-hint">Eleva la frecuencia glótica hacia 190–250 Hz</div>
+                        </div>
+                        <span class="vox-slider-val" id="val-pitch">+6.5 st</span>
+                      </div>
+                      <input type="range" id="sl-pitch" class="vox-range" min="-12" max="12" step="0.1" value="6.5" />
+                    </div>
+
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <div>
+                          <div class="vox-slider-label">Formantes / Longitud del Tracto Vocal</div>
+                          <div class="vox-slider-hint">1.15x–1.22x simula tracto femenino más corto sin voz de ardilla</div>
+                        </div>
+                        <span class="vox-slider-val" id="val-formant">1.17x</span>
+                      </div>
+                      <input type="range" id="sl-formant" class="vox-range" min="0.75" max="1.45" step="0.01" value="1.17" />
+                    </div>
+
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <div>
+                          <div class="vox-slider-label">Aire Glótico (Breathiness)</div>
+                          <div class="vox-slider-hint">Suaviza el cierre glótico añadiendo aire natural en 3–6 kHz</div>
+                        </div>
+                        <span class="vox-slider-val" id="val-breath">18%</span>
+                      </div>
+                      <input type="range" id="sl-breath" class="vox-range" min="0" max="1" step="0.01" value="0.18" />
+                    </div>
+
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <div>
+                          <div class="vox-slider-label">Recorte de Resonancia de Pecho (185 Hz)</div>
+                          <div class="vox-slider-hint">Reduce el cuerpo grave masculino</div>
+                        </div>
+                        <span class="vox-slider-val" id="val-chest">-3.8 dB</span>
+                      </div>
+                      <input type="range" id="sl-chest" class="vox-range" min="0" max="12" step="0.2" value="3.8" />
+                    </div>
+
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <div>
+                          <div class="vox-slider-label">Presencia & Claridad (3.3 kHz)</div>
+                          <div class="vox-slider-hint">Realza articulación y timbre frontal</div>
+                        </div>
+                        <span class="vox-slider-val" id="val-presence">+2.5 dB</span>
+                      </div>
+                      <input type="range" id="sl-presence" class="vox-range" min="-6" max="10" step="0.2" value="2.5" />
+                    </div>
+
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <div>
+                          <div class="vox-slider-label">Brillo Aéreo (7.8 kHz)</div>
+                          <div class="vox-slider-hint">Estante agudo para ligereza vocal</div>
+                        </div>
+                        <span class="vox-slider-val" id="val-air">+2.2 dB</span>
+                      </div>
+                      <input type="range" id="sl-air" class="vox-range" min="-6" max="10" step="0.2" value="2.2" />
+                    </div>
+
+                    <div class="vox-grid-equal">
+                      <div class="vox-slider-row">
+                        <div class="vox-slider-head">
+                          <span class="vox-slider-label">De-Esser (6.8 kHz)</span>
+                          <span class="vox-slider-val" id="val-deesser">38%</span>
+                        </div>
+                        <input type="range" id="sl-deesser" class="vox-range" min="0" max="1" step="0.02" value="0.38" />
+                      </div>
+                      <div class="vox-slider-row">
+                        <div class="vox-slider-head">
+                          <span class="vox-slider-label">Compresor Vocal</span>
+                          <span class="vox-slider-val" id="val-comp">30%</span>
+                        </div>
+                        <input type="range" id="sl-comp" class="vox-range" min="0" max="1" step="0.02" value="0.30" />
+                      </div>
+                    </div>
+
+                    <div class="vox-grid-equal">
+                      <div class="vox-slider-row">
+                        <div class="vox-slider-head">
+                          <span class="vox-slider-label">Mezcla Wet/Dry</span>
+                          <span class="vox-slider-val" id="val-wet">100%</span>
+                        </div>
+                        <input type="range" id="sl-wet" class="vox-range" min="0" max="1" step="0.02" value="1.0" />
+                      </div>
+                      <div class="vox-slider-row">
+                        <div class="vox-slider-head">
+                          <span class="vox-slider-label">Ganancia Salida</span>
+                          <span class="vox-slider-val" id="val-gain">+0.5 dB</span>
+                        </div>
+                        <input type="range" id="sl-gain" class="vox-range" min="-12" max="12" step="0.2" value="0.5" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT: A/B PLAYER + TELEMETRY + CHARTS -->
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="vox-card">
+                  <div class="vox-card-head">
+                    <div>
+                      <h2 class="vox-card-title">Reproductor Comparativo A/B</h2>
+                      <p class="vox-card-sub" id="session-meta">Sin audio procesado todavía</p>
+                    </div>
+                    <a id="btn-download-wav" class="ii-btn tonal sm" style="display: none;" download>
+                      Descargar WAV
+                    </a>
+                  </div>
+
+                  <div class="vox-ab-bar">
+                    <div class="ii-seg" style="min-width: 220px;">
+                      <button type="button" id="ab-btn-orig" class="ii-seg-btn">A · Original</button>
+                      <button type="button" id="ab-btn-mod" class="ii-seg-btn active">B · Voz Femenina</button>
+                    </div>
+                    <span class="vox-badge-ok" id="zone-pill">Esperando audio</span>
+                  </div>
+
+                  <audio id="ab-audio-player" class="vox-audio-el" controls></audio>
+
+                  <div class="vox-grid-3">
+                    <div class="vox-kpi">
+                      <span class="vox-kpi-label">Tono F0 (Mediana)</span>
+                      <span class="vox-kpi-value" id="kpi-f0">— Hz</span>
+                      <span class="vox-kpi-delta" id="kpi-f0-delta">Antes: — Hz</span>
+                    </div>
+                    <div class="vox-kpi">
+                      <span class="vox-kpi-label">Índice Femenino</span>
+                      <span class="vox-kpi-value" id="kpi-score">— / 100</span>
+                      <span class="vox-kpi-delta" id="kpi-score-delta">F0 + Formantes</span>
+                    </div>
+                    <div class="vox-kpi">
+                      <span class="vox-kpi-label">Formantes F1 / F2</span>
+                      <span class="vox-kpi-value" id="kpi-formants">—</span>
+                      <span class="vox-kpi-delta" id="kpi-speed">Motor Rust DSP</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="vox-card">
+                  <h3 class="vox-card-title">Curva de Tono F0 (Antes vs Después)</h3>
+                  <div class="vox-canvas-wrap">
+                    <canvas id="chart-pitch" class="vox-canvas"></canvas>
+                  </div>
+                </div>
+
+                <div class="vox-grid-equal">
+                  <div class="vox-card">
+                    <h3 class="vox-card-title">Espectro (60 Hz – 8 kHz)</h3>
+                    <div class="vox-canvas-wrap">
+                      <canvas id="chart-spectrum" class="vox-canvas-sm"></canvas>
+                    </div>
+                  </div>
+                  <div class="vox-card">
+                    <h3 class="vox-card-title">Tracto Vocal (F1 × F2)</h3>
+                    <div class="vox-canvas-wrap">
+                      <canvas id="chart-formants" class="vox-canvas-sm"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 2: REALTIME LIVE MONITOR ==================== -->
+          <section class="ii-panel" id="tab-realtime">
+            <div class="vox-card">
+              <div class="vox-card-head">
+                <div>
+                  <h2 class="vox-card-title">Monitor en Tiempo Real (Web Audio → Rust Stream)</h2>
+                  <p class="vox-card-sub" id="rt-status-text">Usa audífonos para evitar retroalimentación mientras pruebas tu voz en vivo.</p>
+                </div>
+                <div class="vox-action-row">
+                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; cursor: pointer;">
+                    <input type="checkbox" id="rt-monitor-chk" checked />
+                    Escuchar retorno
+                  </label>
+                  <button type="button" id="btn-rt-toggle" class="ii-btn filled">
+                    Iniciar Monitor en Vivo
+                  </button>
+                </div>
+              </div>
+
+              <div class="vox-grid-3">
+                <div class="vox-kpi">
+                  <span class="vox-kpi-label">Tu Voz (Entrada F0)</span>
+                  <span class="vox-kpi-value" id="rt-f0-in">— Hz</span>
+                  <div class="vox-vu-track"><div class="vox-vu-fill" id="rt-vu-in"></div></div>
+                </div>
+                <div class="vox-kpi">
+                  <span class="vox-kpi-label">Voz Modulada (Salida F0)</span>
+                  <span class="vox-kpi-value" id="rt-f0-out">— Hz</span>
+                  <div class="vox-vu-track"><div class="vox-vu-fill" id="rt-vu-out"></div></div>
+                </div>
+                <div class="vox-kpi">
+                  <span class="vox-kpi-label">Registro Activo</span>
+                  <span class="vox-kpi-value" id="rt-zone-label" style="font-size: 1rem;">En espera</span>
+                  <span class="vox-kpi-delta">Objetivo femenino: 185–255 Hz</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="vox-zone-meter">
+                  <div class="vox-zone-needle" id="rt-needle" style="left: 12%;"></div>
+                </div>
+                <div class="vox-zone-labels">
+                  <span>80 Hz · Grave</span>
+                  <span>165 Hz · Andrógina</span>
+                  <span>185–255 Hz · Femenina</span>
+                  <span>320 Hz · Aguda</span>
+                </div>
+              </div>
+
+              <div class="vox-canvas-wrap">
+                <canvas id="chart-live-osc" class="vox-canvas-sm"></canvas>
+              </div>
+              <p class="vox-card-sub">
+                Consejo: los sliders de la pestaña <strong>Estudio A/B</strong> actualizan el motor en vivo al instante. Puedes cambiar de preset mientras hablas.
+              </p>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 3: PIPEWIRE VIRTUAL MIC (DISCORD LIVE) ==================== -->
+          <section class="ii-panel active" id="tab-pipewire">
+            <div class="vox-grid-2">
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="vox-card">
+                  <div class="vox-card-head">
+                    <div>
+                      <h2 class="vox-card-title">Micrófono Virtual para Discord / Vesktop</h2>
+                      <p class="vox-card-sub">Elige entre <strong>IA Neuronal RVC (voz de mujer real)</strong> o <strong>DSP rápido</strong>.</p>
+                    </div>
+                    <span class="vox-badge-off" id="pw-state-badge">Inactivo</span>
+                  </div>
+
+                  <div>
+                    <label class="vox-slider-label">Motor de Voz en Vivo</label>
+                    <div class="ii-seg" style="margin-top: 6px;">
+                      <button type="button" id="eng-btn-rvc" class="ii-seg-btn active">IA Neuronal RVC (Mujer Real)</button>
+                      <button type="button" id="eng-btn-dsp" class="ii-seg-btn">DSP Rápido (RubberBand)</button>
+                    </div>
+                  </div>
+
+                  <div id="rvc-config-box" class="vox-card-subtle" style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="vox-card-head">
+                      <span class="vox-slider-label">Modelo Femenino IA (ONNX / OpenVINO)</span>
+                      <span class="vox-badge-warn" id="rvc-ready-badge">Cargando modelos...</span>
+                    </div>
+                    <select id="pw-rvc-model" class="vox-select"></select>
+                    <div class="vox-slider-row">
+                      <div class="vox-slider-head">
+                        <span class="vox-slider-label">Transposición IA (Semitonos)</span>
+                        <span class="vox-slider-val" id="pw-rvc-pitch-val">+9.0 st</span>
+                      </div>
+                      <input type="range" id="pw-rvc-pitch" class="vox-range" min="-6" max="14" step="0.5" value="9.0" />
+                      <div class="vox-slider-hint">Para voz grave a medio-aguda en RVC usa entre +7 y +11 st (la IA reconstruye timbre femenino real).</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="vox-slider-label" for="pw-source-select">Tu micrófono físico</label>
+                    <select id="pw-source-select" class="vox-select" style="margin-top: 6px;"></select>
+                  </div>
+
+                  <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+                    <input type="checkbox" id="pw-monitor-chk" />
+                    Escuchar mi voz modulada en mis audífonos (sidetone)
+                  </label>
+
+                  <div class="vox-action-row">
+                    <button type="button" id="btn-pw-start" class="ii-btn filled">Activar para Vesktop/Discord</button>
+                    <button type="button" id="btn-pw-route" class="ii-btn tonal" disabled>Conectar Vesktop ahora</button>
+                    <button type="button" id="btn-pw-bypass" class="ii-btn tonal" disabled>Voz Femenina: ON</button>
+                    <button type="button" id="btn-pw-stop" class="ii-btn outlined" disabled>Detener</button>
+                    <button type="button" id="btn-pw-refresh" class="ii-btn outlined sm">Refrescar</button>
+                  </div>
+
+                  <div class="vox-route-flow">
+                    <div class="vox-route-node">
+                      <strong>Micrófono Físico</strong>
+                      <span>48 kHz Mono</span>
+                    </div>
+                    <span class="vox-route-arrow">→</span>
+                    <div class="vox-route-node">
+                      <strong>Rust DSP Live</strong>
+                      <span>Pitch + Formantes</span>
+                    </div>
+                    <span class="vox-route-arrow">→</span>
+                    <div class="vox-route-node">
+                      <strong>VoxFemina_Virtual_Mic</strong>
+                      <span>Discord · Vesktop</span>
+                    </div>
+                  </div>
+
+                  <div id="pw-info-msg" class="vox-card-sub">
+                    <strong>En Discord / Vesktop:</strong> ve a <em>Ajustes → Voz y Video → Dispositivo de entrada</em> y elige <strong>VoxFemina_Virtual_Mic</strong>. (Recomendado: desactivar «Supresión de ruido Krisp» o usar «Estándar» para conservar el brillo femenino).
+                  </div>
+                </div>
+
+                <div class="vox-card">
+                  <h2 class="vox-card-title">EasyEffects (Opcional)</h2>
+                  <p class="vox-card-sub">También puedes instalar tus parámetros en <code>~/.config/easyeffects/input/</code>.</p>
+                  <div class="vox-action-row">
+                    <input type="text" id="ee-preset-name" class="vox-input" value="VoxFemina_Lab2" style="max-width: 220px;" />
+                    <button type="button" id="btn-ee-install" class="ii-btn tonal sm">Instalar</button>
+                    <button type="button" id="btn-ee-download" class="ii-btn outlined sm">JSON</button>
+                  </div>
+                  <div id="ee-status-msg" class="vox-card-sub">El Micrófono Virtual Rust incluye warping independiente de tracto vocal que EasyEffects no tiene.</div>
+                </div>
+              </div>
+
+              <!-- LIVE DISCORD TUNING CONSOLE -->
+              <div class="vox-card">
+                <div class="vox-card-head">
+                  <div>
+                    <h2 class="vox-card-title">Control en Vivo (sin cortar Discord)</h2>
+                    <p class="vox-card-sub">Cambia de perfil o ajusta tu voz mientras hablas en el canal.</p>
+                  </div>
+                </div>
+
+                <div id="pw-preset-strip" class="vox-preset-strip"></div>
+
+                <div class="vox-slider-group">
+                  <div class="vox-slider-row">
+                    <div class="vox-slider-head">
+                      <span class="vox-slider-label">Tono Femenino (Pitch F0)</span>
+                      <span class="vox-slider-val" id="pw-val-pitch">+6.5 st</span>
+                    </div>
+                    <input type="range" id="pw-sl-pitch" class="vox-range" min="-6" max="12" step="0.1" value="6.5" />
+                  </div>
+
+                  <div class="vox-slider-row">
+                    <div class="vox-slider-head">
+                      <span class="vox-slider-label">Tracto Vocal / Formantes</span>
+                      <span class="vox-slider-val" id="pw-val-formant">1.17x</span>
+                    </div>
+                    <input type="range" id="pw-sl-formant" class="vox-range" min="0.85" max="1.40" step="0.01" value="1.17" />
+                  </div>
+
+                  <div class="vox-slider-row">
+                    <div class="vox-slider-head">
+                      <span class="vox-slider-label">Aire Glótico (Suavidad)</span>
+                      <span class="vox-slider-val" id="pw-val-breath">18%</span>
+                    </div>
+                    <input type="range" id="pw-sl-breath" class="vox-range" min="0" max="1" step="0.01" value="0.18" />
+                  </div>
+
+                  <div class="vox-slider-row">
+                    <div class="vox-slider-head">
+                      <span class="vox-slider-label">Recorte de Pecho (185 Hz)</span>
+                      <span class="vox-slider-val" id="pw-val-chest">-3.8 dB</span>
+                    </div>
+                    <input type="range" id="pw-sl-chest" class="vox-range" min="0" max="12" step="0.2" value="3.8" />
+                  </div>
+
+                  <div class="vox-slider-row">
+                    <div class="vox-slider-head">
+                      <span class="vox-slider-label">Brillo & Presencia</span>
+                      <span class="vox-slider-val" id="pw-val-presence">+2.5 dB</span>
+                    </div>
+                    <input type="range" id="pw-sl-presence" class="vox-range" min="-4" max="8" step="0.2" value="2.5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== TAB 4: PRESETS & HISTORY ==================== -->
+          <section class="ii-panel" id="tab-library">
+            <div class="vox-grid-2">
+              <div class="vox-card">
+                <h2 class="vox-card-title">Guardar Ajuste Actual como Preset</h2>
+                <p class="vox-card-sub">Guarda tu calibración exacta para tu micrófono y tono natural.</p>
+                <input type="text" id="save-preset-name" class="vox-input" placeholder="Ej: Mi voz femenina Discord" />
+                <input type="text" id="save-preset-desc" class="vox-input" placeholder="Descripción corta (opcional)" />
+                <button type="button" id="btn-save-preset" class="ii-btn filled">Guardar Preset Personalizado</button>
+
+                <h3 class="vox-card-title" style="margin-top: 8px;">Tus Presets Personalizados</h3>
+                <div id="custom-presets-list" class="vox-list"></div>
+              </div>
+
+              <div class="vox-card">
+                <div class="vox-card-head">
+                  <h2 class="vox-card-title">Historial de Sesiones</h2>
+                  <button type="button" id="btn-refresh-history" class="ii-btn tonal sm">Actualizar</button>
+                </div>
+                <div id="history-list" class="vox-list"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="vox-toast" class="vox-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/dist/app.js?v=__CACHE_BUST__"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[package]
+name = "voxfemina-core"
+version = "1.0.0"
+edition = "2021"
+description = "Motor DSP nativo en Rust (Pitch + Formant Warping + Análisis Acústico + Streaming) para VoxFemina Lab (Laboratorio 2)"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

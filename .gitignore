@@ -13,10 +13,13 @@ venv/
 node_modules/
 **/frontend/dist/*.map
 
-# Private runtime user data (NEVER upload personal PDFs or local history!)
+# Private runtime user data (NEVER upload personal PDFs, audio recordings, or local history!)
 **/backend/data/lab_history.db
 **/backend/data/uploaded_pdfs/
 **/backend/data/custom_samples.json
+**/backend/data/voxfemina_lab.db
+**/backend/data/sessions/
+**/backend/data/models/
 
 # OS / Editor
 .DS_Store
