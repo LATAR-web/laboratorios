@@ -220,7 +220,7 @@ function renderReport(report: AnalysisReport): void {
             `;
           })
           .join("")
-      : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (≥ 52%).</p>`;
+      : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (≥ 50%).</p>`;
 
   const findingsHtml =
     foren.findings.length > 0

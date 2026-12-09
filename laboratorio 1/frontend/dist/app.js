@@ -102,8 +102,8 @@ function levelColor(level) {
   return "var(--sem-low)";
 }
 function scoreToLevel(percent) {
-  if (percent >= 65) return "high";
-  if (percent >= 30) return "medium";
+  if (percent >= 60) return "high";
+  if (percent >= 28) return "medium";
   return "low";
 }
 function renderGaugeSvg(percent, label) {
@@ -748,7 +748,7 @@ function renderReport(report) {
                 </div>
               </div>
             `;
-  }).join("") : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (\u2265 52%).</p>`;
+  }).join("") : `<p class="muted small">Sin fragmentos individuales por encima del umbral de sospecha (\u2265 50%).</p>`;
   const findingsHtml = foren.findings.length > 0 ? foren.findings.map(
     (f) => `
           <div class="finding-row">

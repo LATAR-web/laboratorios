@@ -7,8 +7,8 @@ export function levelColor(level: "low" | "medium" | "high" | string): string {
 }
 
 export function scoreToLevel(percent: number): "low" | "medium" | "high" {
-  if (percent >= 65) return "high";
-  if (percent >= 30) return "medium";
+  if (percent >= 60) return "high";
+  if (percent >= 28) return "medium";
   return "low";
 }
 

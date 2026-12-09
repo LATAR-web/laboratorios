@@ -628,5 +628,145 @@
     "lang": "en",
     "category": "subtle_ecology",
     "text": "Mycorrhizal fungal networks play an integral role in sustaining nutrient cycling and ecological resilience across temperate forest ecosystems. By facilitating the reciprocal exchange of phosphorus, nitrogen, and photosynthetic carbon between plant roots and soil microbes, these symbiotic associations enhance drought tolerance and seedling establishment. Therefore, preserving below-ground biodiversity represents an essential priority for long-term forest stewardship."
+  },
+  {
+    "id": "es_ai_32",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_fintech",
+    "text": "Para comprender el alcance real de estas plataformas, es fundamental distinguir entre banca tradicional y pagos digitales. En Brasil, el sistema Pix —impulsado por el banco central desde 2020— ha transformado la forma en que millones de usuarios transfieren dinero sin comisiones. La lógica es simple pero radical: no se trata solo de digitalizar billetes, sino de reducir fricciones que históricamente excluyeron a pequeños comercios."
+  },
+  {
+    "id": "es_ai_33",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_latam",
+    "text": "En países como Argentina y Venezuela, la inflación prolongada ha empujado a amplios sectores de la población a buscar mecanismos alternativos de resguardo de valor. Según reportes recientes del Banco Interamericano de Desarrollo, la adopción de billeteras digitales creció por encima del cuarenta por ciento en tres años. Estos sistemas no han permanecido estáticos, sino que han evolucionado conforme cambian las necesidades de los usuarios y el marco regulatorio local."
+  },
+  {
+    "id": "es_ai_34",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_infra",
+    "text": "A nivel de infraestructura, redes como Ethereum y Solana muestran dos caminos distintos para escalar transacciones globales. Mientras la primera prioriza la descentralización y apoya soluciones de segunda capa para abaratar costos, la segunda busca procesar miles de operaciones por segundo en su cadena principal. La lección es clara: toda arquitectura técnica implica equilibrios entre velocidad, seguridad y grado de apertura."
+  },
+  {
+    "id": "es_ai_35",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_gob",
+    "text": "Frente a las estructuras jerárquicas tradicionales, donde pocas personas concentran la toma de decisiones, las cooperativas digitales proponen reglas escritas en código auditable. Un ejemplo de ello es la votación en línea mediante registros públicos —un mecanismo que permite verificar cada propuesta sin depender de intermediarios— para asignar presupuestos comunitarios. En este sentido, la tecnología no reemplaza la confianza social, sino que ofrece herramientas concretas para auditarla."
+  },
+  {
+    "id": "es_ai_36",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_salud",
+    "text": "El sistema hospitalario europeo enfrentó una prueba sin precedentes entre 2020 y 2022 que expuso carencias acumuladas durante décadas. En Alemania y España, las autoridades aceleraron la digitalización de historiales clínicos —conectando centros de atención primaria con hospitales regionales— para agilizar diagnósticos y evitar estudios duplicados. La respuesta suele estar en la coordinación institucional y no únicamente en la compra de equipos nuevos."
+  },
+  {
+    "id": "es_ai_37",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_educacion",
+    "text": "Los modelos educativos no son ajenos a este proceso de transformación tecnológica. Universidades en Chile, Colombia y México han incorporado aulas híbridas y simuladores en línea para carreras de ingeniería que antes dependían de laboratorios físicos saturados. Sin embargo, el acceso desigual a internet de banda ancha recuerda que la innovación debe ir acompañada de políticas públicas que cierren brechas territoriales."
+  },
+  {
+    "id": "es_ai_38",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_historia",
+    "text": "Desde los primeros bancos mercantiles del norte de Italia en el siglo XV hasta las cámaras de compensación del siglo XIX, el crédito ha funcionado como motor del comercio de larga distancia. Instituciones como el Banco de Ámsterdam —creado en 1609 para estabilizar monedas diversas— demostraron que la confianza institucional puede reducir costos de intercambio. De esta forma, cada innovación financiera responde en gran medida a las limitaciones del sistema previo."
+  },
+  {
+    "id": "es_ai_39",
+    "label": 1,
+    "lang": "es",
+    "category": "gpt4_factual_energia",
+    "text": "En el norte de México, parques solares en Sonora y Chihuahua han incrementado la capacidad instalada a costos históricamente bajos. No obstante, la red de transmisión actual —diseñada hace décadas para centrales térmicas cercanas a las ciudades— presenta cuellos de botella en horas de máxima generación. La clave es clara: expandir fuentes limpias exige invertir al mismo ritmo en líneas de alta tensión y respaldo técnico."
+  },
+  {
+    "id": "en_ai_15",
+    "label": 1,
+    "lang": "en",
+    "category": "gpt4_factual_en_1",
+    "text": "To understand the real scope of instant payment rails, it is essential to distinguish between clearing speed and settlement risk. In Brazil, Pix—launched by the central bank in late 2020—reshaped everyday retail transactions for tens of millions of citizens. The logic is simple: lowering transaction friction does not merely speed up checkout lines, it brings informal merchants into verifiable financial histories."
+  },
+  {
+    "id": "en_ai_16",
+    "label": 1,
+    "lang": "en",
+    "category": "gpt4_factual_en_2",
+    "text": "Across major European ports such as Rotterdam and Antwerp, automated container cranes have cut vessel turnaround times by nearly twenty percent since 2018. Yet port authorities quickly learned that hardware alone does not eliminate congestion—customs paperwork and inland rail bottlenecks often dictate final delivery dates. The lesson is clear: supply chain resilience depends as much on data coordination as on physical infrastructure."
+  },
+  {
+    "id": "es_human_32",
+    "label": 0,
+    "lang": "es",
+    "category": "fintech_humano",
+    "text": "Cuando abri mi cuenta en una fintech mexicana hace dos años me sorprendio que en diez minutos ya tenia tarjeta virtual y podia mandar transferencias por SPEI a medianoche sin pagar comision. Lo malo vino cuando tuve un cargo duplicado en una gasolinera y el soporte solo me contestaba un bot que repetia lo mismo. Tarde casi tres semanas en que me devolvieran seiscientos pesos, y ahi entendi por que mucha gente mayor todavia prefiere ir a sucursal."
+  },
+  {
+    "id": "es_human_33",
+    "label": 0,
+    "lang": "es",
+    "category": "latam_economia_humano",
+    "text": "Un primo que trabaja en Buenos Aires me contaba que alla la gente cambia su sueldo a dolares o a stablecoins el mismo dia que les depositan porque a fin de mes ya no les alcanza para la renta. Aca en Mexico eso suena lejano para quienes nunca hemos vivido una inflacion de tres digitos, pero cuando ves los recibos del super de alla te queda claro que no lo hacen por moda tecnologica sino por pura supervivencia."
+  },
+  {
+    "id": "es_human_34",
+    "label": 0,
+    "lang": "es",
+    "category": "infra_cripto_humano",
+    "text": "En el taller de redes distribuimos un nodo de prueba en una Raspberry Pi vieja solo para ver cuanto tardaba en sincronizar bloques desde cero. Despues de cuatro dias el disco de 128 GB se lleno por completo y el proceso se murio sin avisar. Si correr un nodo casero ya da tanta lata para alguien de sistemas, cuesta creer que un usuario comun vaya a auditar su propia billetera sin depender de alguna aplicacion comercial."
+  },
+  {
+    "id": "es_human_35",
+    "label": 0,
+    "lang": "es",
+    "category": "gobernanza_humano",
+    "text": "Estuve leyendo las actas de dos cooperativas vecinales de agua en Oaxaca y me sorprendio lo practicas que son sus asambleas. No necesitan plataformas sofisticadas ni votaciones con tokens: pasan lista en un cuaderno, revisan cuanto sobro de las cuotas del mes y deciden a mano alzada que bomba reparar primero. Cuando alguien falla en su turno de vigilancia se le cobra una multa pequeña y todos saben exactamente donde acabo el dinero."
+  },
+  {
+    "id": "es_human_36",
+    "label": 0,
+    "lang": "es",
+    "category": "salud_humano",
+    "text": "En la clinica del IMSS donde acompaño a mi abuela ya tienen expediente electronico desde hace varios años, pero cada vez que se cae el enlace de internet las enfermeras sacan hojas recicladas y anotan las recetas a mano. Al mes siguiente el medico nuevo no encuentra los analisis de sangre porque nunca los subieron al sistema. Digitalizar un hospital sirve de poco si nadie capacita al personal o si los servidores se traban a las diez de la mañana."
+  },
+  {
+    "id": "es_human_37",
+    "label": 0,
+    "lang": "es",
+    "category": "educacion_humano",
+    "text": "Durante las clases en linea nos pusieron a usar simuladores de circuitos porque el laboratorio de electronica estaba cerrado. Al principio estaba comodo porque nada se quemaba y podias cambiar resistencias con un clic, pero cuando regresamos a presencial medio salon no sabia ni como conectar el osciloscopio ni medir continuidad con el multimetro. Ahi nos dimos cuenta de que la pantalla ayuda, pero no sustituye meter las manos en la protoboard."
+  },
+  {
+    "id": "es_human_38",
+    "label": 0,
+    "lang": "es",
+    "category": "historia_finanzas_humano",
+    "text": "Al revisar viejos libros de contabilidad novohispanos en el archivo historico llama la atencion la cantidad de monedas distintas que circulaban al mismo tiempo en un solo mercado. Los comerciantes anotaban equivalencias al margen con tinta ferrogálica y muchas veces fiaban a palabra hasta la siguiente feria de Jalapa. Esa mezcla improvisada de credito personal y trueque duró siglos antes de que existiera un banco central formal."
+  },
+  {
+    "id": "es_human_39",
+    "label": 0,
+    "lang": "es",
+    "category": "energia_norte_humano",
+    "text": "En julio pasado fui a Hermosillo por trabajo y el aire acondicionado de casi todos los negocios no se apaga ni un minuto porque afuera pasa de cuarenta y cinco grados. Un amigo que instala paneles en casas me dijo que en verano el recibo de CFE se duplica aunque pongas inversores buenos, y que los tramites del medidor bidireccional a veces se atoran dos meses en ventanilla por un sello mal puesto."
+  },
+  {
+    "id": "en_human_15",
+    "label": 0,
+    "lang": "en",
+    "category": "fintech_human_en",
+    "text": "I switched my small freelance account to an online bank two years ago because wire fees at my old branch were ridiculous. Instant transfers worked great until a client payment got flagged by an automated fraud check on Friday evening and froze my rent money until Tuesday afternoon. Nobody at support could override the rule manually, which reminded me why boring legacy banks still keep customers around."
+  },
+  {
+    "id": "en_human_16",
+    "label": 0,
+    "lang": "en",
+    "category": "ports_human_en",
+    "text": "My uncle drove drayage trucks out of Long Beach for twenty years and always laughed whenever consultants claimed automated cranes would magically clear port backlogs. Half the delays he sat through had nothing to do with unloading ships—they happened because chassis trailers were stacked in the wrong yard or a broker typed one wrong digit on a customs manifest and held up forty containers."
   }
 ]

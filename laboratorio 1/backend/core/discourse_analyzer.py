@@ -40,8 +40,19 @@ SPANISH_AI_MARKERS: List[Tuple[str, float, str]] = [
     (r"\bno obstante,\b", 0.12, "Conector adversativo formal ('No obstante,')"),
     (r"\badicionalmente,\b", 0.16, "Conector aditivo corporativo/LLM ('Adicionalmente,')"),
     (r"\bse (?:define|caracteriza|consolida|convierte|traduce) (?:como|por|en)\b", 0.14, "Construcción definitoria impersonal ('se define/caracteriza/consolida como')"),
+    (r"\bse ha consolidado como\b", 0.18, "Fórmula de consolidación típica de LLM ('se ha consolidado como')"),
     (r"\bpermite (?:optimizar|garantizar|fortalecer|maximizar|reducir significativamente|identificar)\b", 0.16, "Verbo funcional típico de LLM ('permite optimizar/garantizar')"),
     (r"\bde (?:manera|forma) (?:significativa|eficiente|sostenible|constructiva|oportuna|decisiva)\b", 0.16, "Adverbialización formal típica de LLM ('de manera significativa/eficiente')"),
+    (r"\bes (?:fundamental|clave|esencial|necesario|importante) (?:distinguir|comprender|entender|reconocer|analizar|recordar)\b", 0.22, "Fórmula expositiva típica de GPT-4/Claude ('es fundamental distinguir/comprender')"),
+    (r"\bpara comprender (?:el|la|este|esta|mejor)\b", 0.16, "Apertura didáctica frecuente en LLM ('para comprender el alcance/...')"),
+    (r"\ben este sentido,\b", 0.16, "Conector explicativo muy repetido por LLM ('En este sentido,')"),
+    (r"\b(?:en gran medida|en mayor o menor medida)\b", 0.14, "Matizador formal frecuente en LLM ('en gran medida')"),
+    (r"\bla (?:l[oó]gica|lecci[oó]n|respuesta|clave) es (?:simple|clara|evidente|directa)\b", 0.22, "Frase bisagra de síntesis típica de GPT-4/Claude ('la lógica/lección es clara')"),
+    (r"\bno (?:son|es) ajen[oa]s? a este proceso\b", 0.24, "Transición retórica clásica de LLM ('no son ajenos a este proceso')"),
+    (r"\bno (?:se trata|es|son|dependen|basta|han permanecido|ha permanecido) [^.;\n]{4,75},?\s+sino (?:que|de|en)\b", 0.20, "Contraste retórico característico de LLM ('no X, sino Y')"),
+    (r"\ba nivel de (?:infraestructura|gobernanza|mercado|ecosistema|industria|regi[oó]n|sistema)\b", 0.15, "Apertura temática típica de LLM ('a nivel de infraestructura/mercado')"),
+    (r"\b(?:un ejemplo de ello es|como señala un análisis|los límites del sistema nos recuerdan)\b", 0.16, "Conector ejemplificador típico de ensayo LLM"),
+    (r"—[^—\n]{8,140}—", 0.20, "Inciso explicativo entre rayas largas (—...—), firma frecuente de ChatGPT/Claude en español"),
 ]
 
 ENGLISH_AI_MARKERS: List[Tuple[str, float, str]] = [
@@ -122,12 +133,14 @@ def count_human_orthographic_quirks(text: str, lang: str) -> int:
     if lang == "es":
         tokens = re.findall(r"[a-zA-Záéíóúñü]+", text.lower())
         quirks += sum(1 for t in tokens if t in SPANISH_MISSING_ACCENT_WORDS)
-    # Missing space after comma or period before letter (e.g., "hola,como" or "fin.Esto")
-    quirks += len(re.findall(r"[a-zA-Záéíóúñ][,\.](?=[A-Za-zÁÉÍÓÚÑ])", text))
-    # Capitalized word immediately after comma (", Uno de" or ", Esas")
-    quirks += len(re.findall(r",\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}", text))
-    # Digit typo inside word (e.g. "u7n")
-    quirks += len(re.findall(r"\b[a-záéíóúñ]+\d[a-záéíóúñ]+\b", text.lower()))
+    # Missing space after comma or period before lowercase letter (e.g., "hola,como" or "fin.esto")
+    # Avoid matching decimals ("0.5") or domains ("example.com")
+    quirks += len(re.findall(r"[a-záéíóúñ],[a-záéíóúñ]", text))
+    # Digit typo inside word (e.g. "u7n"), ignoring common tech tokens like Web3/Capa1/L2/2024
+    for m in re.finditer(r"\b([a-záéíóúñ]+\d[a-záéíóúñ]+)\b", text.lower()):
+        tok = m.group(1)
+        if tok not in {"b2b", "b2c", "p2p", "web3", "covid19", "h2o", "co2", "sha256", "utf8", "http2", "ipv4", "ipv6"}:
+            quirks += 1
     return quirks
 
 
@@ -250,6 +263,18 @@ def analyze_discourse(text: str, lm_model: NgramPerplexityModel | None = None) -
             "reason": "Cadencia repetitiva en tríadas ('A, B y C'), muy habitual en prosa generada por IA",
         })
 
+    # Unrendered Markdown emphasis (*text* or **text**) left over from LLM copy-paste
+    md_inline_hits = re.findall(r"(?<!\w)\*{1,2}[A-Za-zÁÉÍÓÚÑáéíóúñ][^*\n]{2,55}\*{1,2}(?!\w)", text)
+    if md_inline_hits:
+        w = min(0.38, 0.16 * len(md_inline_hits))
+        ai_weight_sum += w
+        matched_markers.append({
+            "phrase": md_inline_hits[0][:50],
+            "count": len(md_inline_hits),
+            "weight": round(w, 3),
+            "reason": "Residuo de formato Markdown (*cursiva* / **negrita**) típico de copiar desde ChatGPT/Claude",
+        })
+
     # Human authenticity cues + orthographic imperfections
     human_weight_sum = 0.0
     human_hits = 0
@@ -265,9 +290,8 @@ def analyze_discourse(text: str, lm_model: NgramPerplexityModel | None = None) -
     ai_density = ai_weight_sum * per_100
     human_density = (human_weight_sum + 0.18 * ortho_quirks) * per_100
 
-    # Calibrated logistic mapping (no longer trapped at 0.38..0.48!)
-    # Neutral point ~ 0.18 AI density with 0 human cues -> ~0.35; rich AI markers -> 0.85..0.97; human cues/quirks -> 0.04..0.18
-    z = 3.2 * (ai_density - 0.30) - 2.8 * human_density
+    # Calibrated logistic mapping: neutral formal prose (0 AI / 0 human) ~ 0.35; AI markers -> 0.85..0.98; human cues/quirks -> 0.04..0.18
+    z = 3.1 * (ai_density - 0.20) - 2.8 * human_density
     marker_score = 1.0 / (1.0 + math.exp(-max(-10.0, min(10.0, z))))
 
     lm_metrics = lm_model.score_text(text) if lm_model is not None else {
@@ -310,6 +334,9 @@ def score_sentence_discourse(sentence: str, lang: str) -> Tuple[float, List[str]
     if re.search(r"\*\*[^*\n]{2,50}\*\*\s*:", sentence):
         boost += 0.25
         reasons.append("Formato de viñeta con encabezado en negrita (**Tema:**) muy típico de LLM")
+    elif re.search(r"(?<!\w)\*{1,2}[A-Za-zÁÉÍÓÚÑáéíóúñ][^*\n]{2,55}\*{1,2}(?!\w)", sentence):
+        boost += 0.20
+        reasons.append("Residuo de formato Markdown (*texto* / **texto**) típico de copiar desde ChatGPT/Claude")
     tri_pattern = (
         r"\b[a-záéíóúñ]{4,}\s*,\s*[a-záéíóúñ]{4,}\s+y\s+[a-záéíóúñ]{4,}\b"
         if lang == "es"

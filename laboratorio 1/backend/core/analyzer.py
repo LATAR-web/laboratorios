@@ -35,13 +35,13 @@ ZERO_WIDTH_CHARS = {"\u200b", "\u200c", "\u200d", "\ufeff", "\u2060", "\u180e"}
 
 def _verdict_from_score(score: float) -> Dict[str, str]:
     pct = score * 100.0
-    if pct >= 65.0:
+    if pct >= 60.0:
         return {
             "label": "Alta Probabilidad de IA",
             "level": "high",
             "summary": "Una proporción elevada de los bloques analizados coincide con patrones estadísticos, léxicos y sintácticos de modelos de lenguaje.",
         }
-    if pct >= 30.0:
+    if pct >= 28.0:
         return {
             "label": "Mixto / Posible Edición con IA",
             "level": "medium",
@@ -223,7 +223,7 @@ def analyze_submission(
     forensics = rust_report["forensics"]
     raw_sentences: List[Dict[str, Any]] = rust_report.get("sentences", [])
 
-    # Merge document metadata findings into forensics
+    # Merge document metadata findings + LLM copy-paste artifacts into forensics
     all_findings = list(forensics.get("findings", []))
     meta_risk_boost = 0.0
     if metadata_findings:
@@ -235,6 +235,32 @@ def analyze_submission(
                 meta_risk_boost += 0.14
             else:
                 meta_risk_boost += 0.05
+
+    # Detect unrendered Markdown (*...* / **...**) inside PDF/DOCX exports (strong LLM copy-paste signal)
+    doc_fmt = str((metadata or {}).get("format", "")).lower()
+    if effective_mode == "prose" and doc_fmt in ("pdf", "docx", ""):
+        import re as _re
+        md_artifacts = _re.findall(r"(?<!\w)\*{1,2}[A-Za-zÁÉÍÓÚÑáéíóúñ][^*\n]{2,55}\*{1,2}(?!\w)", cleaned)
+        if len(md_artifacts) >= 2 and doc_fmt in ("pdf", "docx"):
+            all_findings.append({
+                "code": "LLM_MARKDOWN_RESIDUE",
+                "severity": "high" if len(md_artifacts) >= 5 else "medium",
+                "title": "Residuos de formato Markdown (*cursiva* / **negrita**) en documento exportado",
+                "detail": f"Se hallaron {len(md_artifacts)} marcas literales de Markdown sin renderizar (ej. {md_artifacts[0][:40]}), huella frecuente al pegar salidas de ChatGPT/Claude en Word/PDF.",
+                "count": len(md_artifacts),
+            })
+            meta_risk_boost += 0.22 if len(md_artifacts) >= 5 else 0.12
+        em_clauses = _re.findall(r"—[^—\n]{8,150}—", cleaned)
+        if len(em_clauses) >= 3:
+            all_findings.append({
+                "code": "LLM_EM_DASH_CLAUSES",
+                "severity": "medium",
+                "title": "Uso reiterado de incisos con raya tipográfica larga (—...—)",
+                "detail": f"Se detectaron {len(em_clauses)} incisos explicativos entre rayas tipográficas (—), patrón estilístico muy frecuente en GPT-4/Claude en español.",
+                "count": len(em_clauses),
+            })
+            meta_risk_boost += 0.14
+
     combined_forensic_risk = min(1.0, float(forensics["forensic_risk_score"]) + meta_risk_boost)
 
     # 2) Separate prose sentences from academic boilerplate (cover, TOC, headings, references)
@@ -401,7 +427,7 @@ def analyze_submission(
             else:
                 all_reasons.append("Patrón estilístico consistente con autoría humana")
 
-        band = "high" if sent_score >= 0.70 else ("medium" if sent_score >= 0.52 else "low")
+        band = "high" if sent_score >= 0.66 else ("medium" if sent_score >= 0.50 else "low")
         if band == "high":
             high_ai_words += max(wc, 1)
         elif band == "medium":
@@ -438,18 +464,18 @@ def analyze_submission(
         else:
             # Multi-window document -> Turnitin-style word-weighted AI prose coverage!
             prose_denom = max(prose_words_total, 1)
-            coverage = (high_ai_words + 0.45 * med_ai_words) / prose_denom
+            coverage = (high_ai_words + 0.55 * med_ai_words) / prose_denom
             mean_win = sum(w["score"] * w["word_count"] for w in window_results) / (
                 sum(w["word_count"] for w in window_results) or 1
             )
-            if coverage <= 0.02 and mean_win < 0.45:
-                # Zero flagged passages -> clean Turnitin-style low human score (e.g. 2%–12%, never 45%!)
+            if coverage <= 0.03 and mean_win < 0.42:
+                # Zero/near-zero flagged passages -> clean Turnitin-style low human score (e.g. 2%–14%)
                 raw_final = min(0.18, mean_win * 0.45)
             else:
-                raw_final = 0.78 * coverage + 0.22 * mean_win
+                raw_final = 0.68 * coverage + 0.32 * mean_win
 
-        if combined_forensic_risk >= 0.30:
-            raw_final = min(0.99, raw_final + 0.20 * combined_forensic_risk)
+        if combined_forensic_risk >= 0.20:
+            raw_final = min(0.99, raw_final + 0.28 * combined_forensic_risk)
         final_score = max(0.01, min(0.99, raw_final))
 
     verdict = _verdict_from_score(final_score)
